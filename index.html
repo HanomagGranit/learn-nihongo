@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanisch lernen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#22306b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and encouraging
+   IDEA a Japanese stamp card (スタンプカード): every finished lesson earns a red hanko
+   PICTURE the stamp card itself, all lessons as cells, stamped ones carry a vermilion seal
+   COLOUR white paper, indigo (ai-zome) band, vermilion (shu) seals, one pale indigo support
+   TYPE Zen Maru Gothic for titles and kana + Noto Sans JP for text
+   LAYOUT indigo band with title, figures and next steps; stamp card full width below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1224);--ink:light-dark(#141a33,#eef0f8);--ai:light-dark(#22306b,#1c2758);--ai2:light-dark(#eef0f9,#182046);--shu:light-dark(#d1352a,#f0604f);--mute:light-dark(#5b6280,#a6acc8);--line:light-dark(#d6daea,#2d355c);--ok:light-dark(#1d7a4c,#5fd39a);--card:light-dark(#ffffff,#141a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jp,.big{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 10px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;padding:10px 18px;border:2px solid transparent;font-weight:700}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--ai);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.top p{color:#d8ddf5;max-width:46ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat b{display:block;font:700 clamp(30px,4vw,40px)/1 "Zen Maru Gothic",sans-serif}
+.stat span{font-size:14px;color:#cdd3f0}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.go{background:var(--shu);color:#fff}
+.ghost{background:transparent;color:#fff;border-color:#9aa5dc}
+.pri{background:var(--ai);color:#fff}
+.sec{background:var(--ai2);color:var(--ink);border-color:var(--line)}
+.unit{margin-bottom:26px}
+.unit h3{font-size:18px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.unit h3 small{font:400 14px "Noto Sans JP",sans-serif;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.cell{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 10px 12px;display:grid;justify-items:center;gap:6px;text-align:center;font-weight:500;position:relative}
+.cell:hover{border-color:var(--ai)}
+.cell.next{border-color:var(--shu)}
+.cell .no{position:absolute;top:8px;left:10px;font-size:13px;color:var(--mute)}
+.seal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:900 28px/1 "Zen Maru Gothic",sans-serif;border:2px dashed var(--line);color:var(--mute);position:relative}
+.seal.on{border:3px solid var(--shu);color:var(--shu);transform:rotate(-9deg);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--shu) 18%,transparent)}
+.seal.on::after{content:"済";position:absolute;right:-6px;bottom:-4px;font-size:13px;background:var(--shu);color:#fff;border-radius:6px;padding:2px 4px}
+.cell .t{font-size:14px;line-height:1.3}
+.meter{width:80%;height:5px;border-radius:3px;background:var(--ai2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ai)}
+.hint{color:var(--mute);font-size:14px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.back{background:transparent;color:var(--ink);border-color:var(--line);padding:8px 14px}
+.intro{background:var(--ai2);border-radius:16px;padding:18px 20px;margin:14px 0 18px;max-width:780px}
+.intro p:last-child{margin:0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card)}
+.item .jp{font-size:26px;font-weight:700;line-height:1.2}
+.item small{color:var(--mute);display:block;font-size:14px}
+.say{width:44px;height:44px;padding:0;border-radius:50%;background:var(--ai2);color:var(--ai);border-color:var(--line);display:grid;place-items:center}
+.say svg{width:20px;height:20px}
+.stage{max-width:640px;margin:0 auto}
+.prog{height:8px;border-radius:4px;background:var(--ai2);overflow:hidden;margin:6px 0 18px}
+.prog i{display:block;height:100%;background:var(--shu);transition:width .3s}
+.flash{background:var(--card);border:2px solid var(--line);border-radius:22px;min-height:300px;display:grid;place-items:center;text-align:center;padding:28px 20px;position:relative;box-shadow:0 10px 0 -4px var(--ai2)}
+.flash .big{font-size:clamp(48px,14vw,96px);font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+.flash .big.s{font-size:clamp(28px,7vw,44px)}
+.flash .rd{color:var(--mute);font-size:18px}
+.flash .ans{border-top:2px dashed var(--line);margin-top:16px;padding-top:14px;font-size:20px}
+.flash .ans b{color:var(--shu)}
+.flash .say{position:absolute;top:12px;right:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.row button{min-height:56px;font-size:17px}
+.no-b{background:var(--card);color:var(--shu);border-color:var(--shu)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);min-height:64px;font-size:18px;font-weight:500}
+.opts button.jpo{font:700 26px "Zen Maru Gothic",sans-serif}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.wrong{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 12%,var(--card))}
+.fb{min-height:28px;margin-top:12px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--shu)}
+.result{text-align:center;padding:30px 10px}
+.result .seal{width:120px;height:120px;font-size:52px;margin:0 auto 16px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);font-weight:500;padding:8px 12px}
+.seg button.on{background:var(--ai);color:#fff}
+.foot{color:var(--mute);font-size:13px;padding-bottom:28px}
+kbd{font:13px monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.stage.wide{max-width:1120px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.duo .flash{min-height:260px}
+.pad{position:relative;width:100%;max-width:520px;aspect-ratio:1;border:2px solid var(--line);border-radius:22px;background:var(--card);container-type:inline-size;overflow:hidden;background-image:linear-gradient(var(--ai2),var(--ai2)),linear-gradient(var(--ai2),var(--ai2));background-size:100% 2px,2px 100%;background-position:center;background-repeat:no-repeat}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad .tpl{position:absolute;inset:0;display:grid;place-items:center;font:900 72cqw/1 "Zen Maru Gothic","Noto Sans JP",sans-serif;color:color-mix(in srgb,var(--ink) 13%,transparent);pointer-events:none}
+.pad .tpl.show{color:color-mix(in srgb,var(--shu) 30%,transparent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ansin{width:100%;font:500 22px "Noto Sans JP",sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:56px}
+.ansin:focus{outline:3px solid var(--ai);outline-offset:1px}
+.mic{width:100%;min-height:120px;font-size:20px;border-radius:22px;background:var(--ai);color:#fff;display:grid;place-items:center;gap:6px}
+.mic.on{background:var(--shu)}
+.mic svg{width:34px;height:34px}
+.heard{min-height:40px;font-size:22px;margin-top:12px;font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:12px}
+.kb button,.kb span{min-height:44px;padding:0;border-radius:8px;font:700 20px "Zen Maru Gothic","Noto Sans JP",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.kb span{border:0;background:none}
+.kb .wide{grid-column:span 2;font-size:15px}
+.rom{color:var(--mute);font:500 16px "Noto Sans JP",sans-serif;display:block;margin-top:4px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:5;background:var(--card);color:var(--ink);border-color:var(--line);font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+main{padding-bottom:64px}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:10px;background:var(--ai2);color:var(--ink)}
+.tag.bug{background:color-mix(in srgb,var(--shu) 20%,var(--card))}
+.fbi{border-top:1px solid var(--line);padding:12px 0;max-width:780px}
+.fbi p{margin:6px 0 0}
+.reply{color:var(--ok)}
+.fbform{display:grid;gap:10px;max-width:780px;justify-items:start}
+.fbform textarea,.fbform input{font-size:17px}
+textarea.ansin{resize:vertical}
+.prow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border:2px solid var(--line);border-radius:16px;margin-bottom:10px;max-width:780px}
+.prow.cur{border-color:var(--ai)}
+.stage.chatw{max-width:820px}
+.scene{background:var(--ai2);border-radius:16px;padding:12px 16px;margin-top:10px}
+.chat{display:grid;gap:10px;margin:18px 0}
+.bub{max-width:min(600px,88%);padding:10px 12px 10px 16px;border-radius:18px 18px 18px 4px;background:var(--card);border:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.bub.me{justify-self:end;border-radius:18px 18px 4px 18px;background:var(--ai2);border-color:var(--ai2);grid-template-columns:minmax(0,1fr)}
+.bub .jp{font:700 22px/1.35 "Zen Maru Gothic","Noto Sans JP",sans-serif}
+.bub .tr{color:var(--mute);font-size:15px}
+.who{font-size:13px;color:var(--mute)}
+.task{border:2px solid var(--shu);border-radius:18px;padding:16px;background:var(--card)}
+.optl{display:grid;gap:10px}
+.optl button{text-align:start;min-height:56px}
+.optl .jp{font:700 20px "Zen Maru Gothic","Noto Sans JP",sans-serif}
+.modes{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}.pad{margin:0 auto;max-width:440px}}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cell{padding:12px 4px 10px}.seal{width:50px;height:50px;font-size:22px}.cell .t{font-size:13px}.opts button{font-size:16px}.keys{display:none}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"><div class="band"><p>Lade…</p></div></main>
+<script>
+{
+const KANA=s=>s.split(' ').map(x=>{const[j,r]=x.split(':');return{j,r,d:'',kana:1}});
+const V=a=>a.map(([j,k,r,d])=>({j,k,r,d}));
+const UNITS=[['h','Hiragana','Die Grundschrift. Damit schreibst du alles Japanische.'],['k','Katakana','Für Fremdwörter, Namen und Lehnwörter.'],['c','Kurs Grundstufe 1','Wortschatz und Satzmuster passend zu deinem Kurs-Reader, Lektion für Lektion.'],['w','Extra: Alltag und Reise','Zusätzliche Wörter für unterwegs.'],['g','Extra: Grammatik kompakt','Die wichtigsten Satzmuster im Überblick.']];
+const L=[
+{id:'h1',u:'h',s:'あ',t:'Vokale, K und S',intro:['Hiragana ist eine Silbenschrift: jedes Zeichen steht für eine Silbe. Die fünf Vokale あ い う え お sind die Basis, alle anderen Reihen kombinieren einen Konsonanten mit diesen Vokalen.','Achte auf し (shi, nicht si). う klingt wie ein kurzes, ungerundetes u.'],c:KANA('あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so')},
+{id:'h2',u:'h',s:'た',t:'T, N und H',intro:['Drei weitere Reihen. Ausnahmen in der T-Reihe: ち (chi) und つ (tsu). In der H-Reihe wird ふ wie ein weiches „fu“ gesprochen.','Merkhilfe: ぬ und め sehen ähnlich aus, ぬ hat unten eine kleine Schleife.'],c:KANA('た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho')},
+{id:'h3',u:'h',s:'ま',t:'M, Y, R, W und N',intro:['Damit ist das Grund-Hiragana komplett. Das R liegt zwischen deutschem R, L und D: die Zunge tippt kurz an den Gaumen.','ん ist das einzige Zeichen, das nur aus einem Konsonanten besteht. を wird wie „o“ gesprochen und dient nur als Partikel.'],c:KANA('ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:wo ん:n')},
+{id:'h4',u:'h',s:'が',t:'Laute mit Strichen (゛゜)',intro:['Zwei kleine Striche (゛, dakuten) machen den Konsonanten stimmhaft: か → が, さ → ざ, た → だ, は → ば. Ein kleiner Kreis (゜, handakuten) macht aus H ein P: は → ぱ.','Damit kannst du fast jedes Wort in Hiragana lesen.'],c:KANA('が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo だ:da で:de ど:do ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po')},
+{id:'k1',u:'k',s:'ア',t:'Vokale, K und S',intro:['Katakana hat dieselben Laute wie Hiragana, nur eckigere Formen. Es wird für Fremdwörter wie コーヒー (Kaffee) genutzt.','Verwechslungsgefahr: シ (shi) und ツ (tsu). Bei シ laufen die Striche eher waagerecht, bei ツ von oben nach unten.'],c:KANA('ア:a イ:i ウ:u エ:e オ:o カ:ka キ:ki ク:ku ケ:ke コ:ko サ:sa シ:shi ス:su セ:se ソ:so')},
+{id:'k2',u:'k',s:'タ',t:'T, N und H',intro:['Auch hier: ソ (so) und ン (n) sehen ähnlich aus wie シ und ツ. Achte auf die Strichrichtung.','ヘ (he) sieht in Hiragana und Katakana fast gleich aus.'],c:KANA('タ:ta チ:chi ツ:tsu テ:te ト:to ナ:na ニ:ni ヌ:nu ネ:ne ノ:no ハ:ha ヒ:hi フ:fu ヘ:he ホ:ho')},
+{id:'k3',u:'k',s:'マ',t:'M, Y, R, W und N',intro:['Die letzten Grundzeichen. Ein langer Strich ー verlängert den Vokal davor, zum Beispiel ビール (bīru, Bier).'],c:KANA('マ:ma ミ:mi ム:mu メ:me モ:mo ヤ:ya ユ:yu ヨ:yo ラ:ra リ:ri ル:ru レ:re ロ:ro ワ:wa ヲ:wo ン:n')},
+{id:'k4',u:'k',s:'ビ',t:'Erste Katakana-Wörter',intro:['Jetzt liest du echte Wörter. Viele kommen aus dem Englischen oder Deutschen, darum erkennst du sie, sobald du sie laut sprichst.'],c:V([['コーヒー','','kōhī','Kaffee'],['ビール','','bīru','Bier'],['パン','','pan','Brot'],['テレビ','','terebi','Fernseher'],['カメラ','','kamera','Kamera'],['ホテル','','hoteru','Hotel'],['タクシー','','takushī','Taxi'],['ドイツ','','doitsu','Deutschland'],['レストラン','','resutoran','Restaurant'],['アルバイト','','arubaito','Nebenjob (vom deutschen „Arbeit“)']])},
+{id:'c1w',u:'c',s:'一',t:'Lektion 1: Wörter',intro:['Wortschatz zu Lektion 1 deines Kurses: sich vorstellen, Berufe, Herkunft und Hobbys.','Wichtig: せんせい sagt man nur über andere. Für den eigenen Beruf als Lehrkraft sagt man きょうし. An Namen hängt man さん, aber nie an den eigenen.'],c:V([['私','わたし','watashi','ich'],['私たち','わたしたち','watashitachi','wir'],['あなた','','anata','Sie, du'],['あの人','あのひと','ano hito','die Person dort'],['皆さん','みなさん','minasan','alle (als Anrede)'],['先生','せんせい','sensei','Lehrer, Dozent (über andere)'],['教師','きょうし','kyōshi','Lehrer (eigener Beruf)'],['学生','がくせい','gakusei','Student, Studentin'],['会社員','かいしゃいん','kaishain','Firmenangestellte(r)'],['銀行員','ぎんこういん','ginkōin','Bankangestellte(r)'],['医者','いしゃ','isha','Arzt, Ärztin'],['研究者','けんきゅうしゃ','kenkyūsha','Forscher, Forscherin'],['エンジニア','','enjinia','Ingenieur, Ingenieurin'],['大学','だいがく','daigaku','Universität'],['病院','びょういん','byōin','Krankenhaus'],['誰','だれ','dare','wer'],['何歳','なんさい','nansai','wie alt'],['日本','にほん','nihon','Japan'],['ドイツ人','ドイツじん','doitsujin','Deutsche(r)'],['オーストリア','','ōsutoria','Österreich'],['趣味','しゅみ','shumi','Hobby'],['映画','えいが','eiga','Film, Kino'],['旅行','りょこう','ryokō','Reise, Reisen'],['料理','りょうり','ryōri','Kochen, Gericht'],['音楽','おんがく','ongaku','Musik'],['読書','どくしょ','dokusho','Lesen (als Hobby)']])},
+{id:'c1s',u:'c',s:'自',t:'Lektion 1: Sätze',intro:['Satzmuster aus Lektion 1: N1 は N2 です. Die Form von です ändert sich nach Zeit und Verneinung: です (ist), じゃありません (ist nicht), でした (war), じゃありませんでした (war nicht).','も heißt „auch“ und ersetzt dann は. の verbindet zwei Nomen: だいがくの せんせい (Dozent an der Uni).'],c:V([['私は会社員です。','わたしは かいしゃいんです。','watashi wa kaishain desu.','Ich bin Firmenangestellte(r).'],['私は学生じゃありません。','わたしは がくせいじゃありません。','watashi wa gakusei ja arimasen.','Ich bin kein Student.'],['あの人は誰ですか。','あのひとは だれですか。','ano hito wa dare desu ka.','Wer ist die Person dort?'],['田中さんは医者ですか。','たなかさんは いしゃですか。','tanaka-san wa isha desu ka.','Ist Herr/Frau Tanaka Arzt?'],['私もドイツ人です。','わたしも ドイツじんです。','watashi mo doitsujin desu.','Ich bin auch Deutsche(r).'],['私は大学の先生です。','わたしは だいがくの せんせいです。','watashi wa daigaku no sensei desu.','Ich bin Dozent an der Universität.'],['何歳ですか。','なんさいですか。','nansai desu ka.','Wie alt sind Sie?'],['ドイツから来ました。','ドイツから きました。','doitsu kara kimashita.','Ich komme aus Deutschland.'],['趣味は音楽です。','しゅみは おんがくです。','shumi wa ongaku desu.','Mein Hobby ist Musik.'],['私は教師でした。','わたしは きょうしでした。','watashi wa kyōshi deshita.','Ich war Lehrer.']])},
+{id:'c2w',u:'c',s:'二',t:'Lektion 2: Wörter',intro:['Wortschatz zu Lektion 2: Dinge im Alltag und die Zeigewörter.','これ, それ, あれ stehen allein. この, その, あの stehen immer vor einem Nomen: この ほん (dieses Buch).'],c:V([['これ','','kore','das hier (bei mir)'],['それ','','sore','das da (bei dir)'],['あれ','','are','das dort drüben'],['この','','kono','dieses … hier'],['その','','sono','dieses … da'],['あの','','ano','jenes … dort'],['本','ほん','hon','Buch'],['辞書','じしょ','jisho','Wörterbuch'],['雑誌','ざっし','zasshi','Zeitschrift'],['新聞','しんぶん','shinbun','Zeitung'],['ノート','','nōto','Heft'],['名刺','めいし','meishi','Visitenkarte'],['鉛筆','えんぴつ','enpitsu','Bleistift'],['ボールペン','','bōrupen','Kugelschreiber'],['鍵','かぎ','kagi','Schlüssel'],['時計','とけい','tokei','Uhr'],['傘','かさ','kasa','Regenschirm'],['鞄','かばん','kaban','Tasche'],['机','つくえ','tsukue','Schreibtisch'],['椅子','いす','isu','Stuhl'],['自動車','じどうしゃ','jidōsha','Auto'],['パソコン','','pasokon','PC, Laptop'],['チョコレート','','chokorēto','Schokolade'],['英語','えいご','eigo','Englisch'],['日本語','にほんご','nihongo','Japanisch'],['何','なん','nan','was'],['そうですか','','sō desu ka','Ach so.'],['違います','ちがいます','chigaimasu','Nein, das stimmt nicht.'],['どうぞ','','dōzo','Bitte schön (beim Anbieten)']])},
+{id:'c2s',u:'c',s:'物',t:'Lektion 2: Sätze',intro:['Satzmuster aus Lektion 2: これは N です, Fragen mit なん, Besitz mit の (わたしの = meins) und die Entweder-oder-Frage: Satz1 か、Satz2 か. Auf diese Frage antwortet man ohne はい oder いいえ, sondern nennt die Wahl.'],c:V([['これは辞書です。','これは じしょです。','kore wa jisho desu.','Das hier ist ein Wörterbuch.'],['それは何ですか。','それは なんですか。','sore wa nan desu ka.','Was ist das da?'],['あれは誰の傘ですか。','あれは だれの かさですか。','are wa dare no kasa desu ka.','Wessen Schirm ist das dort?'],['この本は私のです。','この ほんは わたしのです。','kono hon wa watashi no desu.','Dieses Buch gehört mir.'],['その時計はドイツの時計です。','その とけいは ドイツの とけいです。','sono tokei wa doitsu no tokei desu.','Die Uhr da ist eine deutsche Uhr.'],['英語の雑誌ですか、日本語の雑誌ですか。','えいごの ざっしですか、にほんごの ざっしですか。','eigo no zasshi desu ka, nihongo no zasshi desu ka.','Ist das eine englische oder eine japanische Zeitschrift?'],['いいえ、違います。','いいえ、ちがいます。','iie, chigaimasu.','Nein, das stimmt nicht.'],['これはほんの気持ちです。','これは ほんの きもちです。','kore wa hon no kimochi desu.','Das ist eine kleine Aufmerksamkeit.']])},
+{id:'w1',u:'w',s:'礼',t:'Begrüßen und Danken',intro:['Höflichkeit ist im Japanischen zentral. Diese Ausdrücke brauchst du jeden Tag.','ございます macht einen Ausdruck höflicher: ありがとう (danke) → ありがとうございます (vielen Dank).'],c:V([['おはようございます','','ohayō gozaimasu','Guten Morgen'],['こんにちは','','konnichiwa','Hallo / Guten Tag'],['こんばんは','','konbanwa','Guten Abend'],['おやすみなさい','','oyasuminasai','Gute Nacht'],['ありがとうございます','','arigatō gozaimasu','Vielen Dank'],['すみません','','sumimasen','Entschuldigung'],['はい','','hai','Ja'],['いいえ','','iie','Nein'],['さようなら','','sayōnara','Auf Wiedersehen'],['はじめまして','','hajimemashite','Freut mich (beim ersten Treffen)'],['よろしくおねがいします','','yoroshiku onegaishimasu','Auf gute Zusammenarbeit'],['いただきます','','itadakimasu','Guten Appetit (vor dem Essen)']])},
+{id:'w2',u:'w',s:'数',t:'Zahlen 1 bis 1000',intro:['Japanische Zahlen sind sehr regelmäßig: 11 ist じゅういち (zehn-eins), 20 ist にじゅう (zwei-zehn).','Für 4 und 7 gibt es zwei Lesungen. よん und なな sind im Alltag üblicher.'],c:V([['一','いち','ichi','1'],['二','に','ni','2'],['三','さん','san','3'],['四','よん','yon / shi','4'],['五','ご','go','5'],['六','ろく','roku','6'],['七','なな','nana / shichi','7'],['八','はち','hachi','8'],['九','きゅう','kyū','9'],['十','じゅう','jū','10'],['百','ひゃく','hyaku','100'],['千','せん','sen','1000']])},
+{id:'w3',u:'w',s:'人',t:'Menschen',intro:['Wörter für dich und andere. Die Kanji stehen dabei, die Lesung in Hiragana darüber.','Über die eigenen Eltern spricht man bescheiden: ちち und はは. Über die Eltern anderer sagt man おとうさん und おかあさん.'],c:V([['私','わたし','watashi','ich'],['あなた','','anata','du / Sie'],['友達','ともだち','tomodachi','Freund, Freundin'],['家族','かぞく','kazoku','Familie'],['父','ちち','chichi','(mein) Vater'],['母','はは','haha','(meine) Mutter'],['先生','せんせい','sensei','Lehrer, Lehrerin'],['学生','がくせい','gakusei','Student, Studentin'],['人','ひと','hito','Mensch, Person'],['名前','なまえ','namae','Name']])},
+{id:'w4',u:'w',s:'食',t:'Essen und Trinken',intro:['Das お vor manchen Wörtern (お茶) ist eine höfliche Vorsilbe.','ご飯 heißt wörtlich „gekochter Reis“, steht aber auch für eine ganze Mahlzeit.'],c:V([['水','みず','mizu','Wasser'],['お茶','おちゃ','ocha','grüner Tee'],['ご飯','ごはん','gohan','Reis, Mahlzeit'],['魚','さかな','sakana','Fisch'],['肉','にく','niku','Fleisch'],['野菜','やさい','yasai','Gemüse'],['卵','たまご','tamago','Ei'],['寿司','すし','sushi','Sushi'],['おいしい','','oishii','lecker'],['食べる','たべる','taberu','essen'],['飲む','のむ','nomu','trinken']])},
+{id:'w5',u:'w',s:'日',t:'Zeit und Wochentage',intro:['Alle Wochentage enden auf 曜日 (ようび). Davor steht ein Element: Mond (Montag), Feuer, Wasser, Holz, Gold (Metall), Erde, Sonne.'],c:V([['今日','きょう','kyō','heute'],['明日','あした','ashita','morgen'],['昨日','きのう','kinō','gestern'],['今','いま','ima','jetzt'],['朝','あさ','asa','Morgen (Tageszeit)'],['夜','よる','yoru','Abend, Nacht'],['月曜日','げつようび','getsuyōbi','Montag'],['火曜日','かようび','kayōbi','Dienstag'],['水曜日','すいようび','suiyōbi','Mittwoch'],['木曜日','もくようび','mokuyōbi','Donnerstag'],['金曜日','きんようび','kin\'yōbi','Freitag'],['土曜日','どようび','doyōbi','Samstag'],['日曜日','にちようび','nichiyōbi','Sonntag']])},
+{id:'w6',u:'w',s:'駅',t:'Unterwegs',intro:['Mit diesen Wörtern findest du dich auf Reisen zurecht. ください hängst du an, wenn du um etwas bittest: お水をください (Wasser, bitte).'],c:V([['駅','えき','eki','Bahnhof'],['空港','くうこう','kūkō','Flughafen'],['店','みせ','mise','Laden, Geschäft'],['トイレ','','toire','Toilette'],['どこ','','doko','wo?'],['ここ','','koko','hier'],['右','みぎ','migi','rechts'],['左','ひだり','hidari','links'],['いくら','','ikura','wie viel (kostet es)?'],['ください','','kudasai','bitte geben Sie mir'],['おねがいします','','onegaishimasu','bitte (als Bitte)']])},
+{id:'g1',u:'g',s:'は',t:'A は B です',intro:['Der Grundsatz: A は B です heißt „A ist B“. は markiert das Thema und wird hier „wa“ gesprochen. です macht den Satz höflich.','Verneinung: じゃありません statt です. Hinweiswörter: これ (das hier, bei mir), それ (das da, bei dir), あれ (das dort drüben).'],c:V([['私は学生です。','わたしは がくせいです。','watashi wa gakusei desu.','Ich bin Student.'],['これはすしです。','これは すしです。','kore wa sushi desu.','Das hier ist Sushi.'],['それはお茶です。','それは おちゃです。','sore wa ocha desu.','Das da ist grüner Tee.'],['あれは駅です。','あれは えきです。','are wa eki desu.','Das dort drüben ist der Bahnhof.'],['私は先生じゃありません。','わたしは せんせいじゃありません。','watashi wa sensei ja arimasen.','Ich bin kein Lehrer.']])},
+{id:'g2',u:'g',s:'か',t:'Fragen mit か',intro:['Aus jeder Aussage wird eine Frage, wenn du か ans Ende stellst. Ein Fragezeichen ist nicht nötig.','Fragewörter stehen dort, wo die Antwort stehen würde: これは なんですか (Was ist das?).'],c:V([['学生ですか。','がくせいですか。','gakusei desu ka.','Sind Sie Student?'],['はい、そうです。','','hai, sō desu.','Ja, genau.'],['いいえ、違います。','いいえ、ちがいます。','iie, chigaimasu.','Nein, das stimmt nicht.'],['これは何ですか。','これは なんですか。','kore wa nan desu ka.','Was ist das?'],['トイレはどこですか。','','toire wa doko desu ka.','Wo ist die Toilette?'],['いくらですか。','','ikura desu ka.','Wie viel kostet das?']])},
+{id:'g3',u:'g',s:'の',t:'Besitz mit の',intro:['の verbindet zwei Nomen wie das deutsche „von“ oder ein Genitiv: わたしの なまえ = mein Name (Name von mir).','Die Reihenfolge ist umgekehrt zum Deutschen: zuerst der Besitzer, dann die Sache.'],c:V([['私の名前','わたしの なまえ','watashi no namae','mein Name'],['友達の家族','ともだちの かぞく','tomodachi no kazoku','die Familie meines Freundes'],['日本のビール','にほんの ビール','nihon no bīru','japanisches Bier'],['先生の本','せんせいの ほん','sensei no hon','das Buch des Lehrers'],['これは私の本です。','これは わたしの ほんです。','kore wa watashi no hon desu.','Das ist mein Buch.']])},
+{id:'g4',u:'g',s:'を',t:'Verben mit ます und を',intro:['Höfliche Verben enden auf ます. Das Verb steht immer am Satzende. を (gesprochen „o“) markiert das Objekt.','ません = Verneinung, ました = Vergangenheit: たべます (esse) · たべません (esse nicht) · たべました (habe gegessen).'],c:V([['食べます','たべます','tabemasu','ich esse'],['飲みます','のみます','nomimasu','ich trinke'],['すしを食べます。','すしを たべます。','sushi o tabemasu.','Ich esse Sushi.'],['お茶を飲みます。','おちゃを のみます。','ocha o nomimasu.','Ich trinke Tee.'],['肉を食べません。','にくを たべません。','niku o tabemasen.','Ich esse kein Fleisch.'],['もう食べました。','もう たべました。','mō tabemashita.','Ich habe schon gegessen.']])},
+{id:'g5',u:'g',s:'に',t:'Ort und Zeit: に und で',intro:['に zeigt das Ziel oder einen Zeitpunkt: えきに いきます (zum Bahnhof gehen), 7じに (um 7 Uhr).','で zeigt, wo etwas passiert: レストランで たべます (im Restaurant essen).'],c:V([['駅に行きます。','えきに いきます。','eki ni ikimasu.','Ich gehe zum Bahnhof.'],['明日日本に行きます。','あした にほんに いきます。','ashita nihon ni ikimasu.','Morgen fliege ich nach Japan.'],['レストランで食べます。','レストランで たべます。','resutoran de tabemasu.','Ich esse im Restaurant.'],['家でテレビを見ます。','いえで テレビを みます。','ie de terebi o mimasu.','Ich sehe zu Hause fern.'],['七時に起きます。','しちじに おきます。','shichiji ni okimasu.','Ich stehe um 7 Uhr auf.']])}
+];
+const CARDS={};L.forEach((l,n)=>{l.n=n+1;l.c.forEach((c,i)=>{c.id=l.id+'.'+i;c.l=l;CARDS[c.id]=c})});
+const I=[0,1,2,4,7,15,30];
+const KEY='jp-lern-v1';
+const today=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)};
+const fresh=()=>({c:{},q:{},st:0,last:0,dir:'jd',t:0});
+const PK='jp-profiles',lkey=pid=>pid==='main'?KEY:KEY+':'+pid,dkey=pid=>pid==='main'?'progress':'progress-'+pid;
+let P=null;try{P=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+if(!P||!Array.isArray(P.list)||!P.list.length)P={list:[{id:'main',name:'Ich'}],cur:'main',t:0};
+if(!P.list.some(p=>p.id===P.cur))P.cur=P.list[0].id;
+const loadLocal=pid=>{try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(lkey(pid))||'null')||{})}catch(e){return fresh()}};
+let S=loadLocal(P.cur),DB=null,UID=null,FB=[];
+const curName=()=>(P.list.find(p=>p.id===P.cur)||{}).name||'Ich';
+function saveP(){P.t=Date.now();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}if(DB)DB.doc('data/users/'+UID+'/profiles').set({list:P.list,t:P.t}).catch(()=>{})}
+let ref=null,writing=false,again=false,timer=0,sync='local';
+async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set(JSON.parse(JSON.stringify(S)));sync='cloud'}catch(e){sync='local'}writing=false;if(again){again=false;flush()}}
+async function pull(){if(!DB)return;const pid=P.cur,r=DB.doc('data/users/'+UID+'/'+dkey(pid));ref=r;try{const snap=await r.get();if(P.cur!==pid)return;sync='cloud';if(snap.exists){const d=JSON.parse(JSON.stringify(snap.data()||{}));if((d.t||0)>(S.t||0)){S=Object.assign(fresh(),d);try{localStorage.setItem(lkey(pid),JSON.stringify(S))}catch(e){}}else if((S.t||0)>(d.t||0))flush()}else if(S.t)flush()}catch(e){sync='local'}if(V0.v==='home'||V0.v==='prof')render()}
+async function switchTo(id){clearTimeout(timer);if(ref)await flush();P.cur=id;S=loadLocal(id);ref=null;saveP();go({v:'home'});pull()}
+function save(){S.t=Date.now();try{localStorage.setItem(lkey(P.cur),JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(flush,1200)}
+function touch(){const d=today();if(S.last===d)return;S.st=S.last===d-1?S.st+1:1;S.last=d}
+function grade(id,ok){const d=today();const s=S.c[id]||{b:0,d};if(ok){s.b=Math.min(s.b+1,6);s.d=d+I[s.b]}else{s.b=1;s.d=d}S.c[id]=s;touch();save()}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const due=()=>Object.keys(S.c).filter(id=>CARDS[id]&&S.c[id].d<=today()).sort((a,b)=>S.c[a].d-S.c[b].d);
+const stamped=l=>(S.q[l.id]||0)>=80;
+const seen=l=>l.c.filter(c=>S.c[c.id]).length;
+const nextL=()=>L.find(l=>!stamped(l))||null;
+const ans=c=>c.kana?c.r:c.d;
+const SAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+let tts=null,dict=null;
+function speak(t){const fb=()=>{try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}};if(tts){tts.speak(t,{language:'ja',rate:.85}).catch(fb)}else fb()}
+const sayBtn=c=>`<button class="say" data-act="say" data-id="${c.id}" aria-label="Aussprache anhören">${SAY}</button>`;
+let V0={v:'home'};
+const app=document.getElementById('app');
+function home(){
+const n=nextL(),dc=due().length,learn=Object.keys(S.c).length,sure=Object.values(S.c).filter(s=>s.b>=4).length,st=S.last>=today()-1?S.st:0;
+return `<section class="band top"><div class="wrap"><div><h1>Japanisch lernen, Schritt für Schritt</h1><div class="acts" style="margin-bottom:14px"><button class="ghost" data-act="prof">Profil: ${esc(curName())}</button></div><p>Zuerst die Schrift, dann dein Kurs Lektion für Lektion, dazu Extras für Alltag und Grammatik. Jede Lektion endet mit einem Quiz. Ab 80 % gibt es einen Stempel.</p></div><div><div class="stats"><div class="stat"><b>${dc}</b><span>heute fällig</span></div><div class="stat"><b>${learn}</b><span>Karten im Training, ${sure} sicher</span></div><div class="stat"><b>${st}</b><span>${st===1?'Tag':'Tage'} in Folge</span></div></div><div class="acts">${n?`<button class="go" data-act="open" data-id="${n.id}">Weiter: Lektion ${n.n}</button>`:''}<button class="ghost" data-act="review" ${dc?'':'disabled'}>${dc?`Wiederholen (${dc})`:'Nichts fällig'}</button></div></div></div></section>
+<section class="band"><div class="wrap">${UNITS.map(([u,name,sub])=>`<div class="unit"><h3>${name} <small>${sub}</small></h3><div class="grid">${L.filter(l=>l.u===u).map(l=>{const p=Math.round(seen(l)/l.c.length*100);return `<button class="cell${n===l?' next':''}" data-act="open" data-id="${l.id}"><span class="no">${l.n}</span><span class="seal${stamped(l)?' on':''}">${l.s}</span><span class="t">${l.t}</span><span class="meter" title="${p} % der Karten gesehen"><i style="width:${p}%"></i></span></button>`}).join('')}</div></div>${u==='c'?dlgUnit():''}`).join('')}
+<div class="acts" style="margin:8px 0 14px;align-items:center"><span class="hint">Romaji-Hilfe unter japanischem Text:</span><span class="seg" role="group" aria-label="Romaji-Hilfe">${[['auto','automatisch'],['on','immer'],['off','aus']].map(([k,t])=>`<button class="${(S.rom||'auto')===k?'on':''}" data-act="rom" data-r="${k}">${t}</button>`).join('')}</span><span class="hint">${romOn()?'gerade an':'gerade aus'}${(S.rom||'auto')==='auto'?', automatisch an, bis alle Hiragana- und Katakana-Lektionen gestempelt sind':''}</span></div>
+<p class="foot">${sync==='cloud'?'Fortschritt wird in deinem Konto gespeichert und ist auf allen Geräten gleich.':'Fortschritt wird in diesem Browser gespeichert.'} Wiederholung nach dem Karteikasten-Prinzip: gewusste Karten kommen nach 1, 2, 4, 7, 15 und 30 Tagen wieder.</p></div></section>`}
+function lesson(l){
+const best=S.q[l.id];
+return `<section class="band"><div class="wrap"><div class="bar"><button class="back" data-act="home">← Übersicht</button><span class="hint">${UNITS.find(u=>u[0]===l.u)[1]} · Lektion ${l.n} von ${L.length}</span></div>
+<h1>${l.t}</h1><div class="intro">${l.intro.map(p=>`<p>${p}</p>`).join('')}</div>
+<div class="modes"><button class="pri" data-act="cards" data-id="${l.id}">Karteikarten (${l.c.length})</button><button class="pri" data-act="prac" data-m="type" data-id="${l.id}">Tippen</button>${dict?`<button class="pri" data-act="prac" data-m="speak" data-id="${l.id}">Sprechen</button>`:''}${drawable(l).length?`<button class="pri" data-act="prac" data-m="draw" data-id="${l.id}">Schreiben (${drawable(l).length})</button>`:''}${DLG.filter(d=>d.lid===l.id).map(d=>`<button class="pri" data-act="dlg" data-id="${d.id}">Dialog: ${d.t}</button>`).join('')}<button class="go" data-act="quiz" data-id="${l.id}">Quiz starten</button></div><div class="acts" style="margin-top:10px"><span class="seg" role="group" aria-label="Richtung"><button class="${S.dir==='jd'?'on':''}" data-act="dir" data-d="jd">Japanisch → ${l.c[0].kana?'Lesung':'Deutsch'}</button><button class="${S.dir==='dj'?'on':''}" data-act="dir" data-d="dj">umgekehrt</button></span></div>
+<p class="hint" style="margin-top:10px">Empfohlene Reihenfolge: Karteikarten ansehen, dann aktiv abrufen (Tippen${dict?', Sprechen':''}${drawable(l).length?', Schreiben':''}), zum Schluss das Quiz. ${best!=null?`Bestes Quiz: ${best} %${best>=80?' · Stempel erhalten':' · für den Stempel braucht es 80 %'}`:'Tipp: Erst die Karten durchgehen, dann das Quiz.'}</p>
+<div class="list">${l.c.map(c=>`<div class="item"><div>${c.k?`<small>${c.k}</small>`:''}<div class="jp">${c.j}</div><small>${c.r}${c.d?' · '+c.d:''}</small></div>${sayBtn(c)}</div>`).join('')}</div></div></section>`}
+const KANAL=['h1','h2','h3','h4','k1','k2','k3'];
+const romOn=()=>S.rom==='on'||(S.rom!=='off'&&!KANAL.every(id=>(S.q[id]||0)>=80));
+const rh=c=>romOn()&&!c.kana?`<div class="rd rom">${c.r}</div>`:'';
+function front(c,dir){return dir==='jd'?`<div>${c.k?`<div class="rd">${c.k}</div>`:''}<div class="big${c.j.length>4?' s':''}">${c.j}</div>${rh(c)}</div>`:`<div><div class="big s">${c.kana?c.r:c.d}</div></div>`}
+function back(c,dir){return dir==='jd'?`<div class="ans">${c.kana?`<b>${c.r}</b>`:`<b>${c.d}</b><br><span class="rd">${c.r}</span>`}</div>`:`<div class="ans">${c.k?`<div class="rd">${c.k}</div>`:''}<div class="big${c.j.length>4?' s':''}">${c.j}</div><span class="rd">${c.r}</span></div>`}
+const P_=(j,r,d,k)=>({who:'p',j,r,d,k});
+const M_=(ask,j,r,d,alt,o)=>({who:'me',ask,a:{j,r,d},alt:alt||[],o:o||[]});
+const DLG=[
+{id:'d1',lid:'c1s',s:'会',t:'Sich vorstellen',p:'田中',scene:'Erster Abend in deinem Sprachkurs in Tokio. Tanaka-san spricht dich an. Du spielst Alex Weber (ウェーバー), Student aus Deutschland.',lines:[
+P_('はじめまして。たなかです。','hajimemashite. tanaka desu.','Freut mich. Ich bin Tanaka.'),
+M_('Begrüße Tanaka-san beim ersten Treffen und nenne deinen Namen (Weber).','はじめまして。ウェーバーです。','hajimemashite. wēbā desu.','Freut mich. Ich bin Weber.',['ウェーバーです','はじめまして わたしは ウェーバーです'],[['おはようございます。ウェーバーです。','おはようございます heißt „Guten Morgen“. Beim ersten Treffen sagt man はじめまして.'],['さようなら。ウェーバーです。','さようなら sagt man beim Abschied.']]),
+P_('ウェーバーさんは がくせいですか。','wēbā-san wa gakusei desu ka.','Sind Sie Student, Herr Weber?'),
+M_('Bejahe: Ja, du bist Student.','はい、がくせいです。','hai, gakusei desu.','Ja, ich bin Student.',['はい そうです','はい わたしは がくせいです'],[['いいえ、がくせいです。','いいえ heißt „nein“, passt also nicht zu einer Bestätigung.'],['はい、せんせいです。','せんせい heißt „Lehrer“.']]),
+P_('どこから きましたか。','doko kara kimashita ka.','Woher kommen Sie?'),
+M_('Sag, dass du aus Deutschland kommst.','ドイツから きました。','doitsu kara kimashita.','Ich komme aus Deutschland.',['ドイツからきました','ドイツです','わたしは ドイツじんです'],[['ドイツの ほんです。','Das heißt „Es ist ein deutsches Buch“.'],['ドイツじゃありません。','Das heißt „(Es) ist nicht Deutschland“.']]),
+P_('わたしは かいしゃいんです。しゅみは りょこうです。','watashi wa kaishain desu. shumi wa ryokō desu.','Ich bin Firmenangestellte(r). Mein Hobby ist Reisen.'),
+M_('Sag, dass dein Hobby Musik ist.','しゅみは おんがくです。','shumi wa ongaku desu.','Mein Hobby ist Musik.',['わたしの しゅみは おんがくです'],[['しゅみは おんがくじゃありません。','じゃありません verneint: „Mein Hobby ist nicht Musik“.'],['おんがくは しゅみですか。','Das ist eine Frage: „Ist Musik ein Hobby?“']]),
+P_('わたしの しゅみも おんがくです。','watashi no shumi mo ongaku desu.','Mein Hobby ist auch Musik.'),
+M_('Beende die Vorstellung mit der höflichen Bitte um gute Zusammenarbeit.','どうぞ よろしく おねがいします。','dōzo yoroshiku onegaishimasu.','Auf gute Zusammenarbeit.',['よろしく おねがいします','どうぞ よろしく'],[['いただきます。','いただきます sagt man vor dem Essen.'],['すみません。','すみません heißt „Entschuldigung“.']]),
+P_('こちらこそ、よろしく おねがいします。','kochira koso, yoroshiku onegaishimasu.','Ganz meinerseits, auf gute Zusammenarbeit.')]},
+{id:'d2',lid:'c2s',s:'贈',t:'Ein kleines Geschenk',p:'山田',scene:'Nachmittags besuchst du deine Nachbarin Yamada-san und bringst Schokolade mit. Du spielst wieder Alex Weber.',lines:[
+P_('あ、ウェーバーさん、こんにちは。','a, wēbā-san, konnichiwa.','Oh, Herr Weber, hallo.'),
+M_('Grüße zurück.','こんにちは。','konnichiwa.','Hallo.',[],[['こんばんは。','こんばんは sagt man abends.'],['おやすみなさい。','おやすみなさい heißt „Gute Nacht“.']]),
+P_('どうぞ。','dōzo.','Bitte, komm herein.'),
+M_('Überreiche die Schokolade: „Das ist eine kleine Aufmerksamkeit.“','これは ほんの きもちです。','kore wa hon no kimochi desu.','Das ist eine kleine Aufmerksamkeit.',['ほんの きもちです'],[['それは ほんの きもちです。','Die Schokolade ist bei dir, also これ (das hier), nicht それ.'],['これは なんですか。','Das heißt „Was ist das?“']]),
+P_('どうも ありがとうございます。これは なんですか。','dōmo arigatō gozaimasu. kore wa nan desu ka.','Vielen Dank. Was ist das?'),
+M_('Antworte: Das (jetzt bei ihr) ist Schokolade.','それは チョコレートです。','sore wa chokorēto desu.','Das ist Schokolade.',['チョコレートです'],[['あれは チョコレートです。','あれ ist „das dort drüben“. Die Schokolade ist bei Yamada-san, also それ.'],['これは コーヒーです。','コーヒー ist Kaffee.']]),
+P_('ドイツの チョコレートですか、オーストリアの チョコレートですか。','doitsu no chokorēto desu ka, ōsutoria no chokorēto desu ka.','Ist das deutsche oder österreichische Schokolade?'),
+M_('Antworte: österreichische Schokolade.','オーストリアの チョコレートです。','ōsutoria no chokorēto desu.','Österreichische Schokolade.',['オーストリアのです','オーストリアの チョコレート'],[['はい、オーストリアの チョコレートです。','Bei einer Entweder-oder-Frage antwortet man ohne はい oder いいえ.'],['いいえ、ドイツです。','Hier soll die Wahl genannt werden, ohne いいえ.']]),
+P_('そうですか。あ、この かさは ウェーバーさんのですか。','sō desu ka. a, kono kasa wa wēbā-san no desu ka.','Ach so. Oh, ist dieser Schirm Ihrer?'),
+M_('Verneine: Nein, das stimmt nicht.','いいえ、ちがいます。','iie, chigaimasu.','Nein, das stimmt nicht.',['ちがいます','いいえ わたしのじゃありません'],[['はい、ちがいます。','はい passt nicht zur Verneinung.'],['いいえ、そうです。','そうです heißt „so ist es“, das bestätigt.']]),
+P_('じゃあ、だれの かさですか。','jā, dare no kasa desu ka.','Wessen Schirm ist es dann?'),
+M_('Sag, dass es Tanaka-sans Schirm ist.','たなかさんの かさです。','tanaka-san no kasa desu.','Es ist Tanaka-sans Schirm.',['たなかさんのです','たなかさんの'],[['かさの たなかさんです。','Die Reihenfolge ist vertauscht: Besitzer の Sache.'],['たなかさんは かさです。','Das heißt „Tanaka-san ist ein Schirm“.']]),
+P_('ああ、そうですか。ありがとうございます。','ā, sō desu ka. arigatō gozaimasu.','Ah, ich verstehe. Danke!')]}
+];
+function dlgUnit(){return `<div class="unit"><h3>Gespräche <small>Simulierte Dialoge zu deinem Kurs: hören, antworten, Rückmeldung bekommen.</small></h3><div class="grid">${DLG.map(d=>{const b=S.q['dlg-'+d.id];return `<button class="cell" data-act="dlg" data-id="${d.id}"><span class="seal${(b||0)>=80?' on':''}">${d.s}</span><span class="t">${d.t}</span><span class="hint" style="font-size:13px">${b!=null?'Bestes: '+b+' %':'Kurs-Lektion '+d.lid[1]}</span></button>`}).join('')}</div></div>`}
+function dlgRun(){const s=V0,d=DLG.find(x=>x.id===s.id),said=[];while(s.pos<d.lines.length&&d.lines[s.pos].who==='p'){const ln=d.lines[s.pos];s.log.push(ln);said.push(ln.k||ln.j);s.pos++}s.cur=s.pos<d.lines.length?d.lines[s.pos]:null;if(s.cur){s.n++;s.opts=shuffle([[s.cur.a.j,''],...s.cur.o])}else{const p=Math.round(s.ok/Math.max(s.n,1)*100),k='dlg-'+d.id;S.q[k]=Math.max(S.q[k]||0,p);touch();save()}if(said.length)speak(said.join('。').replace(/[。、]+/g,'。'))}
+function dlgAnswer(inp,pick){const s=V0,c=s.cur;let ok,hint='';if(pick!=null){const o=s.opts[pick];ok=o[0]===c.a.j;hint=o[1]}else{const n=norm(inp);ok=!!n&&[c.a.j,c.a.r,...c.alt].some(x=>norm(x)===n)}if(ok)s.ok++;s.res={ok,inp:inp||'',hint};s.focus=1;render()}
+function bub(x,me,name){const sh=romOn();return `<div class="bub${me?' me':''}"><div><div class="who">${me?'Du':name+'さん'}</div><div class="jp">${x.j}</div>${sh?`<div class="rom">${x.r}</div>`:''}${S.tr||me?`<div class="tr">${x.d}</div>`:''}</div>${me?'':`<button class="say" data-act="sayx" data-t="${esc(x.k||x.j)}" aria-label="Anhören">${SAY}</button>`}</div>`}
+function dlgView(){const s=V0,d=DLG.find(x=>x.id===s.id),c=s.cur,mode=s.mode;
+const log=s.log.map(x=>bub(x,x.who==='me',d.p)).join('');
+let task='';
+if(!c){const p=Math.round(s.ok/Math.max(s.n,1)*100);task=`<div class="result"><div class="seal${p>=80?' on':''}">${d.s}</div><h2>Gespräch beendet</h2><p>${s.ok} von ${s.n} Antworten auf Anhieb richtig (${p} %).</p><div class="acts" style="justify-content:center"><button class="sec" data-act="dlg" data-id="${d.id}">Nochmal</button><button class="go" data-act="home">Übersicht</button></div></div>`}
+else if(s.res){task=`<div class="task"><div class="fb ${s.res.ok?'ok':'bad'}">${s.res.ok?'Richtig!':'Nicht ganz.'+(s.res.inp?' Deine Antwort: '+esc(s.res.inp):'')}</div>${s.res.hint?`<p class="hint">${s.res.hint}</p>`:''}<p>So kannst du es sagen:</p><div class="jp" style="font-size:24px;font-weight:700">${c.a.j}</div><div class="rd">${c.a.r} · ${c.a.d}</div><div class="row">${!s.res.ok&&mode!=='pick'?`<button class="sec" data-act="dlgright">Ich hatte recht</button>`:''}<button class="pri" style="${!s.res.ok&&mode!=='pick'?'':'grid-column:1/-1'}" data-act="dlgnext">Weiter</button></div></div>`}
+else{const inp=mode==='type'?`<form id="dtf" autocomplete="off"><input id="ans" class="ansin" lang="ja" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort"><div class="row"><button type="button" class="sec" data-act="dlgskip">Lösung zeigen</button><button class="pri">Antworten</button></div></form>`:mode==='speak'?`<button class="mic${s.listen?' on':''}" data-act="mic">${MIC}<span>${s.listen?'Ich höre zu … tippen zum Beenden':'Tippen und auf Japanisch antworten'}</span></button><div class="heard" id="heard" aria-live="polite">${esc(s.heard||'')}</div><div class="row"><button class="sec" style="grid-column:1/-1" data-act="dlgskip">Lösung zeigen</button></div>`:`<div class="optl">${s.opts.map((o,i)=>`<button class="sec" data-act="dlgpick" data-i="${i}"><span class="jp">${o[0]}</span></button>`).join('')}</div>`;
+task=`<div class="task"><div class="who">Deine Aufgabe</div><p style="font-size:18px;margin:4px 0 12px"><b>${c.ask}</b></p>${inp}</div>`}
+return `<section class="band"><div class="stage chatw"><div class="bar"><button class="back" data-act="home">← Übersicht</button><span class="seg" role="group" aria-label="Antwortart">${[['pick','Auswählen'],['type','Tippen']].concat(dict?[['speak','Sprechen']]:[]).map(([k,t])=>`<button class="${mode===k?'on':''}" data-act="dlgmode" data-m="${k}">${t}</button>`).join('')}</span><button class="back" data-act="dlgtr">${S.tr?'Übersetzung aus':'Übersetzung an'}</button></div>
+<h1>${d.t}</h1><div class="scene">${d.scene}</div><div class="chat">${log}</div>${task}</div></section>`}
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const MODES={cards:'Karteikarten',type:'Tippen',speak:'Sprechen',draw:'Schreiben'};
+const drawable=l=>l.c.filter(c=>[...c.j].length===1);
+const norm=s=>(s||'').toLowerCase().normalize('NFKC').replace(/ā/g,'a').replace(/[īï]/g,'i').replace(/ū/g,'u').replace(/ē/g,'e').replace(/ō/g,'o').replace(/[\s.,!?。、！？'"’`ー~\-・「」()（）]/g,'').replace(/ou/g,'o').replace(/(aa|ii|uu|ee|oo)/g,m=>m[0]);
+function match(c,inp){const n=norm(inp);if(!n)return false;const ok=[c.j,c.k,...c.r.split('/')];if(c.r==='wo')ok.push('o');return ok.some(x=>x&&norm(x)===n)}
+function promptOf(c,m){if(m==='draw')return c.kana?{h:'Schreib das Zeichen für',p:c.r}:{h:'Schreib das Kanji für',p:c.d,sub:c.r};if(c.kana)return{h:m==='speak'?'Lies laut vor':'Tippe die Lesung (Romaji)',p:c.j};return{h:m==='speak'?'Sag es auf Japanisch':'Schreib es auf Japanisch (Romaji oder Kana)',p:c.d}}
+function solution(c){return `<div class="ans">${c.k?`<div class="rd">${c.k}</div>`:''}<div class="big${c.j.length>4?' s':''}">${c.j}</div><span class="rd">${c.r}${c.d?' · '+c.d:''}</span></div>`}
+function inputPane(s,c){
+if(s.mode==='type'){if(!s.res)return `<form id="tf" autocomplete="off"><label class="hint" for="ans">Deine Antwort</label><input id="ans" class="ansin" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="row"><button type="button" class="sec" data-act="skip">Weiß ich nicht</button><button class="pri">Prüfen</button></div></form><div class="tools"><button type="button" class="sec" data-act="kb">${S.kb?'Kana-Tastatur aus':'Kana-Tastatur zum Anklicken'}</button>${S.kb?`<button type="button" class="sec" data-act="kk">${S.kk?'Hiragana':'Katakana'}</button>`:''}</div>${S.kb?kanaKb():''}<p class="hint" style="margin-top:10px">Romaji tippen, japanische Tastatur (IME) nutzen oder Kana anklicken: alles wird erkannt.</p>`;
+return `<div class="fb ${s.res.ok?'ok':'bad'}">${s.res.ok?'Richtig!':s.res.inp?'Nicht ganz. Deine Antwort: '+esc(s.res.inp):'Hier die Lösung:'}</div>${s.res.ok?'':`<div class="row"><button class="sec" data-act="right">Ich hatte recht</button><button class="pri" data-act="next">Weiter</button></div>`}${s.res.ok?`<div class="row"><button class="pri" style="grid-column:1/-1" data-act="next">Weiter</button></div>`:''}`}
+if(s.mode==='speak'){if(!s.res)return `<button class="mic${s.listen?' on':''}" data-act="mic">${MIC}<span>${s.listen?'Ich höre zu … tippen zum Beenden':'Tippen und sprechen'}</span></button><div class="heard" id="heard" aria-live="polite">${esc(s.heard||'')}</div><div class="row"><button class="sec" style="grid-column:1/-1" data-act="skip">Lösung zeigen</button></div>`;
+return `<div class="heard">Erkannt: ${esc(s.res.inp||'–')}</div><div class="fb ${s.res.ok?'ok':'bad'}">${s.res.ok?'Richtig!':'Die Erkennung passt nicht genau. Vergleiche selbst mit der Lösung.'}</div>${s.res.ok?`<div class="row"><button class="pri" style="grid-column:1/-1" data-act="next">Weiter</button></div>`:`<div class="row"><button class="no-b" data-act="next">Nochmal üben</button><button class="pri" data-act="right">Stimmte</button></div>`}`}
+return `<div class="pad"><div class="tpl${s.res?' show':''}" ${S.tpl||s.res?'':'hidden'}>${c.j}</div><canvas id="cv" aria-label="Schreibfläche"></canvas></div>
+<div class="tools"><button class="sec" data-act="undo">Rückgängig</button><button class="sec" data-act="clear">Löschen</button><button class="sec" data-act="tpl">${S.tpl?'Vorlage aus':'Vorlage an (nachzeichnen)'}</button></div>
+${s.res?`<div class="fb">${s.res.score==null?'':`Übereinstimmung mit der Vorlage: ungefähr ${s.res.score} % (${s.res.score>=70?'sieht gut aus':s.res.score>=45?'Form erkennbar':'weicht deutlich ab'})`}</div><div class="row"><button class="no-b" data-act="g0">Nochmal</button><button class="pri" data-act="g1">Gewusst</button></div>`:`<div class="row"><button class="pri" style="grid-column:1/-1" data-act="cmp">Vergleichen</button></div>`}`}
+const KB='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや・ゆ・よらりるれろわ・を・んがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽゃゅょっぁぃぅぇぉ';
+function kanaKb(){const k=ch=>S.kk&&ch>='ぁ'&&ch<='ゖ'?String.fromCharCode(ch.charCodeAt(0)+96):ch;return `<div class="kb" aria-label="Kana-Tastatur">${[...KB].map(ch=>ch==='・'?'<span></span>':`<button type="button" data-act="kc" data-ch="${k(ch)}">${k(ch)}</button>`).join('')}<button type="button" data-act="kc" data-ch="ー">ー</button><button type="button" class="wide" data-act="kc" data-ch=" ">Leer</button><button type="button" class="wide" data-act="bs" aria-label="Löschen">⌫</button></div>`}
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function cards(){
+const s=V0,c=CARDS[s.q[s.i]];
+if(c&&s.mode!=='cards'){const p=promptOf(c,s.mode);
+return `<section class="band"><div class="stage wide"><div class="bar"><button class="back" data-act="${s.lid?'open':'home'}" data-id="${s.lid||''}">← ${s.lid?'Lektion':'Übersicht'}</button><span class="hint">${s.title} · ${Math.min(s.done+1,s.total)} von ${s.total}</span></div>
+<div class="prog"><i style="width:${s.done/s.total*100}%"></i></div>
+<div class="duo"><div class="flash">${s.res?sayBtn(c):''}<div><div class="hint">${p.h}</div><div class="big${p.p.length>4?' s':''}">${p.p}</div>${p.sub?`<div class="rd">${p.sub}</div>`:''}${s.res?solution(c):''}</div></div><div>${inputPane(s,c)}</div></div></div></section>`}
+if(!c)return `<section class="band"><div class="stage result"><div class="seal on">良</div><h2>Durchgang geschafft</h2><p>${s.ok} von ${s.total} Karten auf Anhieb gewusst.</p><div class="acts" style="justify-content:center">${s.lid?`<button class="go" data-act="quiz" data-id="${s.lid}">Zum Quiz</button><button class="sec" data-act="open" data-id="${s.lid}">Zur Lektion</button>`:''}<button class="${s.lid?'sec':'go'}" data-act="home">Zur Übersicht</button></div></div></section>`;
+return `<section class="band"><div class="stage"><div class="bar"><button class="back" data-act="${s.lid?'open':'home'}" data-id="${s.lid||''}">← ${s.lid?'Lektion':'Übersicht'}</button><span class="hint">${s.title} · ${Math.min(s.done+1,s.total)} von ${s.total}</span></div>
+<div class="prog"><i style="width:${s.done/s.total*100}%"></i></div>
+<div class="flash">${s.flip?sayBtn(c):''}<div>${front(c,s.dir)}${s.flip?back(c,s.dir):''}</div></div>
+${s.flip?`<div class="row"><button class="no-b" data-act="g0">Nochmal</button><button class="pri" data-act="g1">Gewusst</button></div>`:`<div class="row"><button class="sec" style="grid-column:1/-1" data-act="flip">Aufdecken</button></div>`}
+<p class="hint keys" style="margin-top:12px">Tasten: <kbd>Leertaste</kbd> aufdecken, <kbd>1</kbd> nochmal, <kbd>2</kbd> gewusst</p></div></section>`}
+function quiz(){
+const s=V0,q=s.qs[s.i];
+if(!q){const p=Math.round(s.score/s.qs.length*100),l=CARDS[s.qs[0].c.id].l;return `<section class="band"><div class="stage result"><div class="seal${p>=80?' on':''}">${l.s}</div><h2>${p>=80?'Stempel verdient!':'Fast geschafft'}</h2><p>${s.score} von ${s.qs.length} richtig (${p} %).${p>=80?'':' Ab 80 % gibt es den Stempel. Wiederhole die Karten und versuch es noch einmal.'}</p><div class="acts" style="justify-content:center"><button class="sec" data-act="quiz" data-id="${l.id}">Nochmal</button>${p>=80&&L[l.n]?`<button class="go" data-act="open" data-id="${L[l.n].id}">Nächste Lektion</button>`:`<button class="go" data-act="cards" data-id="${l.id}">Karten üben</button>`}<button class="sec" data-act="home">Übersicht</button></div></div></section>`}
+const c=q.c,lab=o=>q.rev?o.j+(romOn()&&!o.kana?`<small class="rom">${o.r}</small>`:''):ans(o),pr=q.rev?(c.kana?c.r:c.d):c.j;
+return `<section class="band"><div class="stage"><div class="bar"><button class="back" data-act="open" data-id="${c.l.id}">← Lektion</button><span class="hint">Quiz · Frage ${s.i+1} von ${s.qs.length} · ${s.score} richtig</span></div>
+<div class="prog"><i style="width:${s.i/s.qs.length*100}%"></i></div>
+<div class="flash" style="min-height:200px">${s.pick!=null?sayBtn(c):''}<div><div class="hint">${q.rev?'Wie schreibt man das?':(c.kana?'Wie liest man das?':'Was bedeutet das?')}</div>${!q.rev&&c.k?`<div class="rd">${c.k}</div>`:''}<div class="big${pr.length>4?' s':''}">${pr}</div>${q.rev?'':rh(c)}</div></div>
+<div class="opts">${q.opts.map((o,i)=>{let cl=q.rev?'jpo':'';if(s.pick!=null){if(o===c)cl+=' right';else if(i===s.pick)cl+=' wrong'}return `<button class="${cl}" data-act="pick" data-i="${i}" ${s.pick!=null?'disabled':''}>${lab(o)}</button>`}).join('')}</div>
+<div class="fb ${s.pick==null?'':q.opts[s.pick]===c?'ok':'bad'}">${s.pick==null?'':q.opts[s.pick]===c?'Richtig!':`Leider falsch. Richtig ist: ${lab(c)}${c.kana?'':' ('+c.r+')'}`}</div>
+${s.pick!=null?`<div class="row"><button class="pri" style="grid-column:1/-1" data-act="nextq">${s.i+1<s.qs.length?'Weiter':'Ergebnis'}</button></div>`:''}</div></section>`}
+function ctxOf(v){if(v.v==='dlg'){const d=DLG.find(x=>x.id===v.id);return 'Dialog: '+d.t+' · Schritt '+(v.pos+1)}if(v.v==='lesson'){const l=L.find(x=>x.id===v.id);return 'Lektion '+l.n+': '+l.t}if(v.v==='cards'){const c=CARDS[v.q[v.i]];return v.title+(c?' · Karte '+c.j:'')}if(v.v==='quiz'){const q=v.qs[v.i];return 'Quiz'+(q?' '+q.c.l.t+' · Frage '+q.c.j:'')}return 'Übersicht'}
+function fbView(){const s=V0;return `<section class="band"><div class="wrap"><div class="bar"><button class="back" data-act="fbback">← Zurück</button><span class="hint">Profil: ${esc(curName())}</span></div><h1>Fehler melden und Vorschläge</h1><p class="hint" style="max-width:62ch">Alle Einträge werden gesammelt und regelmäßig mit Miche im Projekt besprochen. Umgesetzt wird erst nach dieser Rücksprache. Den Stand siehst du unten bei jedem Eintrag.</p>
+<form id="fbf" class="fbform" autocomplete="off"><div class="seg" role="group" aria-label="Art">${[['bug','Fehler'],['idee','Vorschlag']].map(([k,t])=>`<button type="button" class="${s.kind===k?'on':''}" data-act="fbk" data-k="${k}">${t}</button>`).join('')}</div>
+<label class="hint" for="fbt">Was ist passiert, oder was wünschst du dir?</label><textarea id="fbt" class="ansin" rows="4" maxlength="2000"></textarea>
+<label class="hint" for="fbc">Wo in der App (automatisch ausgefüllt, darf geändert werden)</label><input id="fbc" class="ansin" maxlength="300" value="${esc(s.ctx)}">
+<div class="acts" style="align-items:center"><button class="go" id="fbs">Absenden</button><span id="fbmsg" class="hint" aria-live="polite"></span></div></form>
+<h2 style="margin-top:30px">Bisherige Einträge</h2><div id="fblist"></div></div></section>`}
+function renderList(){const el=document.getElementById('fblist');if(!el)return;el.innerHTML=!DB?'<p class="hint">Einträge lassen sich nur speichern und anzeigen, wenn du bei Claude angemeldet bist.</p>':FB.length?FB.map(f=>`<div class="fbi"><div><span class="tag${f.kind==='bug'?' bug':''}">${f.kind==='bug'?'Fehler':'Vorschlag'}</span> <span class="tag st">${esc(f.status||'neu')}</span> <span class="hint">${esc(f.who||'')} · ${new Date(+f.at||0).toLocaleDateString('de-DE')}</span></div><p>${esc(f.text||'')}</p>${f.ctx?`<p class="hint">${esc(f.ctx)}</p>`:''}${f.reply?`<p class="reply">Antwort: ${esc(f.reply)}</p>`:''}</div>`).join(''):'<p class="hint">Noch keine Einträge.</p>'}
+function profView(){const s=V0;return `<section class="band"><div class="wrap"><div class="bar"><button class="back" data-act="home">← Übersicht</button></div><h1>Profile</h1><p class="hint" style="max-width:62ch">Jedes Profil hat seinen eigenen Fortschritt. So können Freunde die App auf diesem Gerät ausprobieren. Wer die App über einen geteilten Link im eigenen Browser öffnet, hat dort ohnehin einen eigenen Fortschritt.</p>
+<div>${P.list.map(p=>{const st=p.id===P.cur?S:loadLocal(p.id),n=L.filter(l=>(st.q[l.id]||0)>=80).length,k=Object.keys(st.c).length,cur=p.id===P.cur;return `<div class="prow${cur?' cur':''}">${s.edit===p.id?`<input id="pn-${p.id}" class="ansin" style="max-width:320px" value="${esc(p.name)}" maxlength="30" aria-label="Neuer Name"><button class="pri" data-act="pren" data-id="${p.id}">Speichern</button>`:`<div><b>${esc(p.name)}</b>${cur?' <span class="tag st">aktiv</span>':''}<div class="hint">${n} Stempel · ${k} Karten im Training</div></div><div class="acts">${cur?'':`<button class="pri" data-act="psw" data-id="${p.id}">Wechseln</button>`}<button class="sec" data-act="ped" data-id="${p.id}">Umbenennen</button>${cur||p.id==='main'?'':s.confirm===p.id?`<button class="no-b" data-act="pdel" data-id="${p.id}">Wirklich löschen?</button>`:`<button class="sec" data-act="pdel" data-id="${p.id}">Löschen</button>`}</div>`}</div>`}).join('')}</div>
+<form id="pf" class="acts" style="margin-top:18px;align-items:center" autocomplete="off"><input id="pnew" class="ansin" style="max-width:320px" placeholder="Name des neuen Profils" maxlength="30" aria-label="Name des neuen Profils"><button class="go">Profil anlegen</button></form></div></section>`}
+function render(){const v=V0.v;app.innerHTML=(v==='fb'?fbView():v==='prof'?profView():v==='dlg'?dlgView():v==='home'?home():v==='lesson'?lesson(L.find(l=>l.id===V0.id)):v==='cards'?cards():quiz())+(v==='fb'||v==='prof'?'':'<button class="fab" data-act="fbv">Problem melden</button>');if(v==='fb'){renderList();wireFb()}const dtf=document.getElementById('dtf');if(dtf)dtf.addEventListener('submit',e=>{e.preventDefault();dlgAnswer(document.getElementById('ans').value)});if(v==='prof'){const pf=document.getElementById('pf');pf.addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('pnew').value.trim();if(!n)return;const id='p'+Date.now().toString(36);P.list.push({id,name:n});switchTo(id)})}const f=app.querySelector('.row button,.opts button:not([disabled])');if(v!=='home'&&f&&V0.focus)f.focus({preventScroll:true});V0.focus=0;const inp=document.getElementById('ans');if(inp)inp.focus({preventScroll:true});const tf=document.getElementById('tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();const val=inp.value;V0.res={ok:match(CARDS[V0.q[V0.i]],val),inp:val};V0.focus=1;render()});if(document.getElementById('cv'))mountPad()}
+function wireFb(){const ff=document.getElementById('fbf'),t=document.getElementById('fbt'),c=document.getElementById('fbc'),m=document.getElementById('fbmsg'),b=document.getElementById('fbs');ff.addEventListener('submit',async e=>{e.preventDefault();const tx=t.value.trim();if(!tx){m.textContent='Bitte kurz beschreiben, worum es geht.';t.focus();return}const copyUi=(why)=>{const full=(V0.kind==='bug'?'Fehler':'Vorschlag')+' von '+curName()+' ('+new Date().toLocaleDateString('de-DE')+')\n'+tx+'\nWo: '+c.value;m.textContent='';const sp=document.createElement('span');sp.textContent=(why||'Hier kann nicht direkt gespeichert werden.')+' Kopiere den Text und schick ihn Miche, zum Beispiel per Messenger. ';const cb=document.createElement('button');cb.type='button';cb.className='sec';cb.textContent='Text kopieren';cb.addEventListener('click',()=>{navigator.clipboard.writeText(full).then(()=>{cb.textContent='Kopiert'},()=>{t.select();cb.textContent='Bitte manuell kopieren (Strg+C)'})});m.append(sp,cb)};if(!DB){copyUi();return}b.disabled=true;m.textContent='Wird gespeichert …';try{await DB.collection('feedback').add({kind:V0.kind,text:tx.slice(0,2000),ctx:c.value.slice(0,300),who:curName(),at:Date.now(),status:'neu'});t.value='';m.textContent='Danke! Dein Eintrag ist gespeichert.'}catch(err){copyUi(err&&err.code==='quota_exceeded'?'Der Speicher ist voll.':'Konnte nicht gespeichert werden, vermutlich fehlen Schreibrechte.')}b.disabled=false})}
+function go(v){V0=v;render();window.scrollTo(0,0)}
+function startCards(ids,title,lid,mode){go({v:'cards',mode:mode||'cards',q:ids,i:0,done:0,ok:0,total:ids.length,flip:false,dir:S.dir,title,lid,miss:{},res:null,strokes:[]})}
+function advance(ok){const s=V0,cid=s.q[s.i];if(ok&&!s.miss[cid]){grade(cid,true);s.ok++}if(!ok){if(!s.miss[cid])grade(cid,false);s.miss[cid]=1;s.q.push(cid)}else s.done++;s.i++;s.flip=false;s.res=null;s.heard='';s.strokes=[];s.focus=1;render()}
+let pen=false;
+function mountPad(){const cv=document.getElementById('cv'),g=cv.getContext('2d'),s=V0;let cur=null;
+const size=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;paint()};
+const paint=()=>{const W=cv.width,d=window.devicePixelRatio||1;g.clearRect(0,0,W,W);g.lineCap=g.lineJoin='round';g.strokeStyle=getComputedStyle(cv.parentNode).color;for(const st of s.strokes){for(let i=1;i<st.length;i++){const a=st[i-1],b=st[i];g.lineWidth=(b[2]*W/100)*1;g.beginPath();g.moveTo(a[0]*W,a[1]*W);g.lineTo(b[0]*W,b[1]*W);g.stroke()}if(st.length===1){g.beginPath();g.arc(st[0][0]*W,st[0][1]*W,st[0][2]*W/200,0,7);g.fillStyle=g.strokeStyle;g.fill()}}};
+const pt=e=>{const r=cv.getBoundingClientRect();const w=e.pointerType==='pen'?2+(e.pressure||.5)*3.2:3.6;return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width,w]};
+cv.addEventListener('pointerdown',e=>{if(s.res)return;if(e.pointerType==='mouse'&&e.button!==0)return;if(e.pointerType==='pen')pen=true;if(pen&&e.pointerType==='touch')return;cv.setPointerCapture(e.pointerId);cur=[pt(e)];s.strokes.push(cur);paint();e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of ev)cur.push(pt(x));paint()});
+const end=()=>{cur=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+const ro=new ResizeObserver(size);ro.observe(cv);s.paint=paint}
+function matchScore(strokes,ch){const N=48,pts=strokes.flat();if(!pts.length)return 0;
+const t=document.createElement('canvas');t.width=t.height=256;const x=t.getContext('2d',{willReadFrequently:true});x.font='700 200px "Zen Maru Gothic","Noto Sans JP",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,128,136);
+const bb=(data,W)=>{let a=W,b=W,c=-1,d=-1;for(let y=0;y<W;y++)for(let i=0;i<W;i++)if(data[(y*W+i)*4+3]>80){if(i<a)a=i;if(i>c)c=i;if(y<b)b=y;if(y>d)d=y}return c<0?null:{x:a,y:b,w:c-a+1,h:d-b+1}};
+const tb=bb(x.getImageData(0,0,256,256).data,256);if(!tb)return null;
+const fit=(w,h)=>{const k=(N-6)/Math.max(w,h,1e-6);return{k,ox:(N-w*k)/2,oy:(N-h*k)/2}};
+const grid=f=>{const c=document.createElement('canvas');c.width=c.height=N;const y=c.getContext('2d',{willReadFrequently:true});f(y);const d=y.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>60?1:0;return m};
+let f=fit(tb.w,tb.h);const T=grid(y=>y.drawImage(t,tb.x,tb.y,tb.w,tb.h,f.ox,f.oy,tb.w*f.k,tb.h*f.k));
+let a=1,b=1,c=0,d=0;for(const p of pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}const g2=fit(c-a,d-b);
+const D=grid(y=>{y.lineCap=y.lineJoin='round';y.lineWidth=3.2;for(const st of strokes){y.beginPath();st.forEach((p,i)=>{const X=g2.ox+(p[0]-a)*g2.k,Y=g2.oy+(p[1]-b)*g2.k;i?y.lineTo(X,Y):y.moveTo(X,Y)});if(st.length===1)y.lineTo(g2.ox+(st[0][0]-a)*g2.k+.1,g2.oy+(st[0][1]-b)*g2.k);y.stroke()}});
+const dil=m=>{const o=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(m[y*N+i])for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const yy=y+dy,xx=i+dx;if(yy>=0&&yy<N&&xx>=0&&xx<N)o[yy*N+xx]=1}return o};
+const Td=dil(T),Dd=dil(D);let dn=0,dh=0,tn=0,th=0;for(let i=0;i<N*N;i++){if(D[i]){dn++;if(Td[i])dh++}if(T[i]){tn++;if(Dd[i])th++}}
+const P=dn?dh/dn:0,R=tn?th/tn:0;return P+R?Math.round(200*P*R/(P+R)):0}
+function startQuiz(l){const qs=shuffle(l.c.slice()).slice(0,Math.min(10,l.c.length)).map(c=>({c,rev:Math.random()<.35,opts:shuffle([c,...shuffle(l.c.filter(x=>x!==c)).slice(0,3)])}));go({v:'quiz',qs,i:0,score:0,pick:null})}
+function act(a,el){
+const id=el&&el.dataset.id;
+if(a==='home')go({v:'home'});
+else if(a==='open')id?go({v:'lesson',id}):go({v:'home'});
+else if(a==='dir'){S.dir=el.dataset.d;save();render()}
+else if(a==='say')speak((CARDS[id].k||CARDS[id].j).replace(/[。、]/g,' '));
+else if(a==='cards'){const l=L.find(x=>x.id===id);startCards(l.c.map(c=>c.id),'Karteikarten: '+l.t,l.id)}
+else if(a==='review'){const d=due().slice(0,40);if(d.length)startCards(shuffle(d),'Wiederholung',null)}
+else if(a==='quiz')startQuiz(L.find(x=>x.id===id));
+else if(a==='prac'){const l=L.find(x=>x.id===id),m=el.dataset.m,cs=m==='draw'?drawable(l):l.c;startCards(shuffle(cs.map(c=>c.id)),MODES[m]+': '+l.t,l.id,m)}
+else if(a==='skip'){V0.res={ok:false,inp:''};V0.focus=1;if(dict&&V0.listen)dict.stop().catch(()=>{});render()}
+else if(a==='next'&&V0.res)advance(V0.res.ok);
+else if(a==='right'&&V0.res)advance(true);
+else if(a==='mic'){if(V0.listen){dict.stop().catch(()=>{})}else{V0.heard='';dict.start().catch(e=>{V0.listen=false;const h=document.getElementById('heard');if(h)h.textContent=e&&e.code==='not_granted'?'Mikrofon nicht freigegeben. Nutze Tippen.':'Spracheingabe gerade nicht verfügbar.'})}}
+else if(a==='undo'){V0.strokes.pop();V0.paint&&V0.paint()}
+else if(a==='clear'){V0.strokes=[];V0.paint&&V0.paint()}
+else if(a==='kb'||a==='kk'){S[a]=!S[a];save();const v=(document.getElementById('ans')||{}).value||'';render();const i=document.getElementById('ans');if(i)i.value=v}
+else if(a==='kc'||a==='bs'){const i=document.getElementById('ans');if(i){i.value=a==='bs'?[...i.value].slice(0,-1).join(''):i.value+el.dataset.ch}}
+else if(a==='rom'){S.rom=el.dataset.r;save();render()}
+else if(a==='prof')go({v:'prof'});
+else if(a==='fbv')go({v:'fb',kind:'bug',ctx:ctxOf(V0),prev:V0});
+else if(a==='fbback')go(V0.prev&&V0.prev.v!=='fb'?V0.prev:{v:'home'});
+else if(a==='fbk'){V0.kind=el.dataset.k;app.querySelectorAll('[data-act=fbk]').forEach(b=>b.classList.toggle('on',b===el))}
+else if(a==='psw')switchTo(id);
+else if(a==='ped'){V0.edit=id;render();const i=document.getElementById('pn-'+id);if(i)i.focus()}
+else if(a==='pren'){const v=document.getElementById('pn-'+id).value.trim();if(v){P.list.find(p=>p.id===id).name=v;saveP()}V0.edit=null;render()}
+else if(a==='pdel'){if(V0.confirm!==id){V0.confirm=id;render()}else{P.list=P.list.filter(p=>p.id!==id);try{localStorage.removeItem(lkey(id))}catch(e){}if(DB)DB.doc('data/users/'+UID+'/'+dkey(id)).delete().catch(()=>{});saveP();V0.confirm=null;render()}}
+else if(a==='dlg'){go({v:'dlg',id,pos:0,log:[],ok:0,n:0,res:null,mode:S.dm||'pick'});dlgRun();render()}
+else if(a==='dlgmode'){S.dm=el.dataset.m;V0.mode=S.dm;save();render()}
+else if(a==='dlgtr'){S.tr=!S.tr;save();render()}
+else if(a==='dlgpick'&&V0.v==='dlg'&&!V0.res)dlgAnswer('',+el.dataset.i);
+else if(a==='dlgskip'&&V0.v==='dlg'){if(dict&&V0.listen)dict.stop().catch(()=>{});V0.res={ok:false,inp:'',hint:''};render()}
+else if(a==='dlgright'&&V0.v==='dlg'&&V0.res&&!V0.res.ok){V0.ok++;V0.res.ok=true;act('dlgnext')}
+else if(a==='dlgnext'&&V0.v==='dlg'&&V0.res){const c=V0.cur;V0.log.push({who:'me',j:c.a.j,r:c.a.r,d:c.a.d});V0.pos++;V0.res=null;V0.heard='';dlgRun();V0.focus=1;render();const ch=app.querySelector('.task');if(ch)ch.scrollIntoView({block:'nearest'})}
+else if(a==='sayx')speak(el.dataset.t.replace(/[。、]/g,' '));
+else if(a==='tpl'){S.tpl=!S.tpl;save();render()}
+else if(a==='cmp'&&V0.v==='cards'){const c=CARDS[V0.q[V0.i]];let sc=null;try{sc=V0.strokes.length?matchScore(V0.strokes,c.j):0}catch(e){}V0.res={score:sc};render()}
+else if(a==='flip'&&V0.v==='cards'&&!V0.flip){V0.flip=true;V0.focus=1;render()}
+else if((a==='g0'||a==='g1')&&V0.v==='cards'&&V0.mode==='draw'&&V0.res)advance(a==='g1');
+else if((a==='g0'||a==='g1')&&V0.v==='cards'&&V0.flip){const s=V0,cid=s.q[s.i],ok=a==='g1';if(ok&&!s.miss[cid]){grade(cid,true);s.ok++}if(!ok){if(!s.miss[cid])grade(cid,false);s.miss[cid]=1;s.q.push(cid)}else s.done++;s.i++;s.flip=false;s.focus=1;render()}
+else if(a==='pick'&&V0.v==='quiz'&&V0.pick==null){const s=V0,q=s.qs[s.i],i=+el.dataset.i,ok=q.opts[i]===q.c;s.pick=i;if(ok)s.score++;const st=S.c[q.c.id];if(!st||!ok)grade(q.c.id,ok);s.focus=1;if(s.i+1===s.qs.length){const p=Math.round(s.score/s.qs.length*100),lid=q.c.l.id;S.q[lid]=Math.max(S.q[lid]||0,p);save()}render()}
+else if(a==='nextq'&&V0.v==='quiz'){V0.i++;V0.pick=null;V0.focus=1;render()}
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)act(b.dataset.act,b)});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;const v=V0.v;
+if(v==='cards'){if(!V0.q[V0.i]||V0.mode!=='cards')return;if((e.key===' '||e.key==='Enter')&&!V0.flip){e.preventDefault();act('flip')}else if(V0.flip&&e.key==='1')act('g0');else if(V0.flip&&(e.key==='2'||e.key===' ')){e.preventDefault();act('g1')}}
+else if(v==='quiz'&&V0.qs[V0.i]){if(V0.pick==null&&/^[1-4]$/.test(e.key))act('pick',{dataset:{i:+e.key-1}});else if(V0.pick!=null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act('nextq')}}});
+render();
+function wireDict(d){dict=d;
+d.onPartial(({text})=>{const h=document.getElementById('heard');if(h)h.textContent=(V0.heard||'')+text});
+d.onFinal(({text})=>{if(V0.v==='dlg'&&V0.mode==='speak'&&!V0.res&&V0.cur){V0.heard=(V0.heard||'')+text;d.stop().catch(()=>{});dlgAnswer(V0.heard);return}if(V0.v!=='cards'||V0.mode!=='speak'||V0.res)return;V0.heard=(V0.heard||'')+text;d.stop().catch(()=>{});const c=CARDS[V0.q[V0.i]];V0.res={ok:match(c,V0.heard),inp:V0.heard};V0.focus=1;render()});
+d.onState(({state})=>{const was=V0.listen;V0.listen=state==='listening';if((V0.v==='cards'||V0.v==='dlg')&&V0.mode==='speak'&&!V0.res&&was!==V0.listen)render()});
+if(V0.v==='lesson'||V0.v==='dlg')render()}
+function webSpeech(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null;const cb={p:[],f:[],s:[]};const st=(state,reason)=>cb.s.forEach(f=>f({state,reason}));
+return{start(){return new Promise((res,rej)=>{try{r=new R();r.lang='ja-JP';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+r.onresult=e=>{let fin='',int='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else int+=x[0].transcript}if(int)cb.p.forEach(f=>f({text:int}));if(fin)cb.f.forEach(f=>f({text:fin}))};
+r.onstart=()=>{st('listening');res()};r.onend=()=>st('idle','stopped');r.onerror=e=>{st('idle','error');rej({code:e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':'unavailable'})};r.start()}catch(e){rej({code:'unavailable'})}})},
+stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()},onPartial(f){cb.p.push(f)},onFinal(f){cb.f.push(f)},onState(f){cb.s.push(f)}}}
+if(!window.claude){const w=webSpeech();if(w)wireDict(w)}
+(async()=>{try{const cl=window.claude;if(!cl||!cl.use)return;cl.use('tts').then(t=>{tts=t}).catch(()=>{});cl.use('dictation').then(d=>{if(d)wireDict(d)}).catch(()=>{});const db0=await cl.use('db'),u=await cl.use('user');if(!db0||!u)return;const id=await u.id();if(!id)return;DB=db0;UID=id;
+try{const ps=await DB.doc('data/users/'+UID+'/profiles').get();if(ps.exists){const d=JSON.parse(JSON.stringify(ps.data()||{}));if((d.t||0)>(P.t||0)&&Array.isArray(d.list)&&d.list.length){P.list=d.list;P.t=d.t;if(!P.list.some(p=>p.id===P.cur)){P.cur=P.list[0].id;S=loadLocal(P.cur)}try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}else if((P.t||0)>(d.t||0))saveP()}else if(P.t)saveP()}catch(e){}
+await pull();
+DB.collection('feedback').orderBy('at','desc').limit(100).onSnapshot(q=>{FB=q.docs.map(d=>Object.assign({id:d.id},d.data()));renderList()},()=>{});}catch(e){}})();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
