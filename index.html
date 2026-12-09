@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Japanisch lernen</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#22306b">
@@ -115,7 +115,9 @@ kbd{font:13px monospace;border:1px solid var(--line);border-radius:4px;padding:0
 .kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:12px}
 .kb button,.kb span{min-height:44px;padding:0;border-radius:8px;font:700 20px "Zen Maru Gothic","Noto Sans JP",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .kb span{border:0;background:none}
-.kb .wide{grid-column:span 2;font-size:15px}
+.kbc{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:4px;margin-top:12px}
+.kbc button{min-height:44px;padding:0;border-radius:8px;background:var(--ai2);color:var(--ink);border:1px solid var(--line);font-size:16px}
+.kbw .kb{margin-top:4px}
 .rom{color:var(--mute);font:500 16px "Noto Sans JP",sans-serif;display:block;margin-top:4px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:5;background:var(--card);color:var(--ink);border-color:var(--line);font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 main{padding-bottom:64px}
@@ -146,7 +148,27 @@ textarea.ansin{resize:vertical}
 @media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}.pad{margin:0 auto;max-width:440px}}
 @media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cell{padding:12px 4px 10px}.seal{width:50px;height:50px;font-size:22px}.cell .t{font-size:13px}.opts button{font-size:16px}.keys{display:none}}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+button{transition:transform .08s ease,background-color .15s,border-color .15s}
+button:active:not(:disabled){transform:scale(.97)}
+.cell{transition:border-color .15s,transform .15s,box-shadow .15s}
+@media(hover:hover){.cell:hover{transform:translateY(-2px);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--ai) 45%,transparent)}}
+.unit{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.fab{bottom:max(16px,env(safe-area-inset-bottom))}
+@media(max-width:600px){
+ .band{padding-inline:max(4vw,12px);padding-block:20px}
+ .fab{position:static;display:block;margin:8px auto 0;box-shadow:none}
+ main{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ .kb{grid-template-columns:repeat(5,minmax(0,1fr));max-height:240px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+ .kb button,.kb span{min-height:46px;font-size:22px}
+ .stage>.row{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 max(10px,env(safe-area-inset-bottom));margin-top:8px}
+ .bub{max-width:94%}.bub .jp{font-size:19px}
+ .bar{gap:8px;margin-bottom:12px}.bar .back{padding:6px 10px;font-size:15px}.seg button{padding:6px 10px;font-size:15px}
+ .flash{min-height:240px;padding:22px 14px}
+ .pad{max-width:none;border-radius:18px}
+ .task{padding:14px}
+ .stats{gap:8px}.stat span{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.prog i,button,.cell{transition:none}button:active:not(:disabled){transform:none}}
 </style>
 </head>
 <body>
@@ -363,7 +385,7 @@ return `<div class="pad"><div class="tpl${s.res?' show':''}" ${S.tpl||s.res?'':'
 <div class="tools"><button class="sec" data-act="undo">Rückgängig</button><button class="sec" data-act="clear">Löschen</button><button class="sec" data-act="tpl">${S.tpl?'Vorlage aus':'Vorlage an (nachzeichnen)'}</button></div>
 ${s.res?`<div class="fb">${s.res.score==null?'':`Übereinstimmung mit der Vorlage: ungefähr ${s.res.score} % (${s.res.score>=70?'sieht gut aus':s.res.score>=45?'Form erkennbar':'weicht deutlich ab'})`}</div><div class="row"><button class="no-b" data-act="g0">Nochmal</button><button class="pri" data-act="g1">Gewusst</button></div>`:`<div class="row"><button class="pri" style="grid-column:1/-1" data-act="cmp">Vergleichen</button></div>`}`}
 const KB='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもや・ゆ・よらりるれろわ・を・んがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽゃゅょっぁぃぅぇぉ';
-function kanaKb(){const k=ch=>S.kk&&ch>='ぁ'&&ch<='ゖ'?String.fromCharCode(ch.charCodeAt(0)+96):ch;return `<div class="kb" aria-label="Kana-Tastatur">${[...KB].map(ch=>ch==='・'?'<span></span>':`<button type="button" data-act="kc" data-ch="${k(ch)}">${k(ch)}</button>`).join('')}<button type="button" data-act="kc" data-ch="ー">ー</button><button type="button" class="wide" data-act="kc" data-ch=" ">Leer</button><button type="button" class="wide" data-act="bs" aria-label="Löschen">⌫</button></div>`}
+function kanaKb(){const k=ch=>S.kk&&ch>='ぁ'&&ch<='ゖ'?String.fromCharCode(ch.charCodeAt(0)+96):ch;return `<div class="kbw"><div class="kbc"><button type="button" data-act="kc" data-ch="ー">ー</button><button type="button" data-act="kc" data-ch=" ">Leer</button><button type="button" data-act="bs" aria-label="Löschen">⌫ Löschen</button></div><div class="kb" aria-label="Kana-Tastatur">${[...KB].map(ch=>ch==='・'?'<span></span>':`<button type="button" data-act="kc" data-ch="${k(ch)}">${k(ch)}</button>`).join('')}</div></div>`}
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function cards(){
 const s=V0,c=CARDS[s.q[s.i]];
