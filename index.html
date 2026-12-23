@@ -236,6 +236,33 @@ button:active:not(:disabled){transform:scale(.97)}
 @media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr);gap:18px}.hi>p:not(.gr){display:none}.gr{margin-bottom:10px}.gj{font-size:clamp(48px,15vw,72px)}.today{padding:16px}.ring{width:108px;height:108px}.ring b{font-size:32px}.tgt h2{font-size:24px}.sr>span:first-child{min-width:0;width:100%}}
 @media(max-width:420px){.tg{gap:14px}.ring{width:92px;height:92px}.ring b{font-size:28px}.ring span{font-size:12px}.tgt .go{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){#app.nav>section,.result .seal.on,.flash .ans,.fb,.merk,.opts button.right,.opts button.wrong,.ring .gr1{animation:none}}
+/* Lektionsseite 23.12. */
+.lh{padding-block:clamp(18px,3vw,36px)}
+.lhd{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.back2{padding:6px 14px;min-height:40px}.lu{color:#cdd3f0;font-size:14px}
+.lhm{grid-column:1/-1;display:flex;gap:clamp(16px,3vw,32px);align-items:center}
+.lhm h1{color:#fff;margin-bottom:6px}.lhm p{margin:0 0 10px}
+.seal.big{width:clamp(84px,12vw,132px);height:clamp(84px,12vw,132px);font-size:clamp(40px,6vw,64px);flex:none;background:#fff;color:var(--ai);border:3px solid #fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.seal.big.on{color:var(--shu);border-color:var(--shu)}
+.meter.lm{display:block;width:min(360px,100%);height:7px;background:color-mix(in srgb,#fff 18%,transparent)}.meter.lm i{background:#fff}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lgrid h2{margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+.tile{display:flex;gap:12px;align-items:center;text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:500}
+.tile b{display:block;font-size:16px}.tile small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.tg2{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--ai2);color:var(--aink);font:900 22px/1 "Zen Maru Gothic",sans-serif}
+.tile.qz{border-color:var(--shu)}.tile.qz .tg2{background:var(--shu);color:#fff}
+@media(hover:hover){.tile:hover{border-color:var(--ai);transform:translateY(-2px)}}
+.list.one{grid-template-columns:minmax(0,1fr);max-height:min(70vh,900px);overflow:auto;padding-right:4px;margin-top:10px}
+.list.one .item{grid-template-columns:minmax(0,1fr) auto auto}
+.item .jp.s{font-size:20px}
+.flash>.say+div{padding-top:30px}
+.lv{width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}.lv.t{background:var(--ai);border-color:var(--ai)}.lv.s{background:var(--ok);border-color:var(--ok)}
+.flash.flp{animation:flip .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes flip{from{transform:perspective(900px) rotateY(-70deg);opacity:.4}}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr)}.list.one{max-height:none;overflow:visible}}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tile{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.lhm{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.flash.flp{animation:none}}
 </style>
 </head>
 <body>
@@ -376,12 +403,16 @@ return `<section class="band top"><div class="wrap">
 <div class="sr"><span>Tagesziel (Antworten)</span><span class="seg" role="group" aria-label="Tagesziel">${GOALS.map(x=>`<button class="${(S.goal||20)===x?'on':''}" data-act="goal" data-k="${x}">${x}</button>`).join('')}</span></div></details>
 <p class="foot">${SYNC?`<span id="syncb">${syncText()}</span>`:sync==='cloud'?'Fortschritt wird in deinem Konto gespeichert und ist auf allen Geräten gleich.':'Fortschritt wird in diesem Browser gespeichert.'} Wiederholung nach dem Karteikasten-Prinzip: gewusste Karten kommen nach 1, 2, 4, 7, 15 und 30 Tagen wieder. Strichfolgen: <a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> (CC BY-SA 3.0).</p></div></section>`}
 function lesson(l){
-const best=S.q[l.id];
-return `<section class="band"><div class="wrap"><div class="bar"><button class="back" data-act="home">← Übersicht</button><span class="hint">${UNITS.find(u=>u[0]===l.u)[1]} · Lektion ${l.n} von ${L.length}</span></div>
-<h1>${l.t}</h1><div class="intro">${l.intro.map(p=>`<p>${p}</p>`).join('')}</div>
-<div class="modes"><button class="pri" data-act="cards" data-id="${l.id}">Karteikarten (${l.c.length})</button><button class="pri" data-act="prac" data-m="type" data-id="${l.id}">Tippen</button>${dict?`<button class="pri" data-act="prac" data-m="speak" data-id="${l.id}">Sprechen</button>`:''}${drawable(l).length?`<button class="pri" data-act="prac" data-m="draw" data-id="${l.id}">Schreiben (${drawable(l).length})</button>`:''}${DLG.filter(d=>d.lid===l.id).map(d=>`<button class="pri" data-act="dlg" data-id="${d.id}">Dialog: ${d.t}</button>`).join('')}${sbCards(l).length>=3?`<button class="pri" data-act="sb" data-id="${l.id}">Satzbau (${sbCards(l).length})</button>`:''}<button class="pri" data-act="hear" data-id="${l.id}">Hören</button><button class="go" data-act="quiz" data-id="${l.id}">Quiz starten</button></div><div class="acts" style="margin-top:10px"><span class="seg" role="group" aria-label="Richtung"><button class="${S.dir==='jd'?'on':''}" data-act="dir" data-d="jd">Japanisch → ${l.c[0].kana?'Lesung':'Deutsch'}</button><button class="${S.dir==='dj'?'on':''}" data-act="dir" data-d="dj">umgekehrt</button></span></div>
-<p class="hint" style="margin-top:10px">Empfohlene Reihenfolge: Karteikarten ansehen, dann aktiv abrufen (Tippen${dict?', Sprechen':''}${drawable(l).length?', Schreiben':''}), zum Schluss das Quiz. ${best!=null?`Bestes Quiz: ${best} %${best>=80?' · Stempel erhalten':' · für den Stempel braucht es 80 %'}`:'Tipp: Erst die Karten durchgehen, dann das Quiz.'}</p>
-<div class="list">${l.c.map(c=>`<div class="item"><div>${c.k?`<small>${c.k}</small>`:''}<div class="jp">${c.j}</div><small>${c.r}${c.d?' · '+c.d:''}</small></div>${sayBtn(c)}</div>`).join('')}</div></div></section>`}
+const best=S.q[l.id],sn=seen(l),pct=Math.round(sn/l.c.length*100),U=UNITS.find(u=>u[0]===l.u)[1],nx=L[l.n],sb=sbCards(l).length,dr=drawable(l).length;
+const M=[['cards','札','Karteikarten',`${l.c.length} Karten ansehen und umdrehen`],['prac:type','打','Tippen','Antwort selbst eintippen'],dict?['prac:speak','話','Sprechen','Laut antworten, die App hört zu']:null,dr?['prac:draw','書','Schreiben',`${dr} Zeichen mit Strichfolge`]:null,sb>=3?['sb','文','Satzbau',`${sb} Sätze aus Bausteinen bauen`]:null,['hear','聞','Hören','Hören und Bedeutung wählen'],...DLG.filter(d=>d.lid===l.id).map(d=>['dlg:'+d.id,'会','Dialog',d.t])].filter(Boolean);
+const tile=([a,g,t,s])=>{const[x,m]=a.split(':');const at=x==='prac'?`data-act="prac" data-m="${m}" data-id="${l.id}"`:x==='dlg'?`data-act="dlg" data-id="${m}"`:`data-act="${x}" data-id="${l.id}"`;return `<button class="tile" ${at}><span class="tg2" lang="ja">${g}</span><span><b>${t}</b><small>${esc(s)}</small></span></button>`};
+return `<section class="band top lh"><div class="wrap"><div class="lhd"><button class="ghost back2" data-act="home">← Übersicht</button><span class="lu">${U} · Station ${l.n} von ${L.length}</span></div>
+<div class="lhm"><span class="seal big${stamped(l)?' on':''}">${l.s}</span><div><h1>${l.t}</h1><p>${sn} von ${l.c.length} Karten gesehen${best!=null?` · bestes Quiz ${best} %${best>=80?', Stempel erhalten':''}`:''}</p><span class="meter lm"><i style="width:${pct}%"></i></span></div></div></div></section>
+<section class="band"><div class="wrap"><div class="lgrid"><div><h2>Worum es geht</h2><div class="intro">${l.intro.map(p=>`<p>${p}</p>`).join('')}</div>
+<h2>Üben</h2><p class="hint">Empfohlen: erst ansehen, dann aktiv abrufen, zum Schluss das Quiz.</p><div class="tiles">${M.map(tile).join('')}<button class="tile qz" data-act="quiz" data-id="${l.id}"><span class="tg2" lang="ja">印</span><span><b>Quiz starten</b><small>${best!=null&&best>=80?'Stempel hast du schon, gern nochmal':'Ab 80 % gibt es den Stempel'}</small></span></button></div>
+<div class="acts" style="margin-top:14px;align-items:center"><span class="hint">Richtung der Karten:</span><span class="seg" role="group" aria-label="Richtung"><button class="${S.dir==='jd'?'on':''}" data-act="dir" data-d="jd">Japanisch → ${l.c[0].kana?'Lesung':'Deutsch'}</button><button class="${S.dir==='dj'?'on':''}" data-act="dir" data-d="dj">umgekehrt</button></span></div>
+${stamped(l)&&nx?`<div class="acts" style="margin-top:14px"><button class="go" data-act="open" data-id="${nx.id}">Weiter zu Lektion ${nx.n}: ${nx.t}</button></div>`:''}</div>
+<div><h2>Alle Karten <small class="hint">(${l.c.length})</small></h2><div class="list one">${l.c.map(c=>{const x=S.c[c.id];return `<div class="item"><div>${c.k?`<small>${c.k}</small>`:''}<div class="jp${c.j.length>7?' s':''}">${c.j}</div><small>${c.r}${c.d?' · '+c.d:''}</small></div><span class="lv ${!x?'':x.b>=4?'s':'t'}" title="${!x?'noch neu':x.b>=4?'sitzt':'im Training'}"></span>${sayBtn(c)}</div>`}).join('')}</div></div></div></div></section>`}
 const KANAL=['h1','h2','h3','h4','k1','k2','k3'];
 const romOn=()=>S.rom==='on'||(S.rom!=='off'&&!KANAL.every(id=>(S.q[id]||0)>=80));
 const rh=c=>romOn()&&!c.kana?`<div class="rd rom">${c.r}</div>`:'';
@@ -584,7 +615,7 @@ return `<section class="band"><div class="stage wide"><div class="bar"><button c
 if(!c)return `<section class="band"><div class="stage result"><div class="seal on">良</div><h2>Durchgang geschafft</h2><p>${s.ok} von ${s.total} Karten auf Anhieb gewusst.</p><div class="acts" style="justify-content:center">${s.lid?`<button class="go" data-act="quiz" data-id="${s.lid}">Zum Quiz</button><button class="sec" data-act="open" data-id="${s.lid}">Zur Lektion</button>`:''}<button class="${s.lid?'sec':'go'}" data-act="home">Zur Übersicht</button></div></div></section>`;
 return `<section class="band"><div class="stage"><div class="bar"><button class="back" data-act="${s.lid?'open':'home'}" data-id="${s.lid||''}">← ${s.lid?'Lektion':'Übersicht'}</button><span class="hint">${s.title} · ${Math.min(s.done+1,s.total)} von ${s.total}</span></div>
 <div class="prog"><i style="width:${s.done/s.total*100}%"></i></div>
-<div class="flash">${s.flip?sayBtn(c):''}<div>${front(c,s.dir)}${s.flip?back(c,s.dir):''}</div></div>
+<div class="flash${s.flip&&s.anim?' flp':''}">${s.flip?sayBtn(c):''}<div>${front(c,s.dir)}${s.flip?back(c,s.dir):''}</div></div>
 ${s.flip?`<div class="row"><button class="no-b" data-act="g0">Nochmal</button><button class="pri" data-act="g1">Gewusst</button></div>`:`<div class="row"><button class="sec" style="grid-column:1/-1" data-act="flip">Aufdecken</button></div>`}
 <p class="hint keys" style="margin-top:12px">Tasten: <kbd>Leertaste</kbd> aufdecken, <kbd>1</kbd> nochmal, <kbd>2</kbd> gewusst</p></div></section>`}
 function quiz(){
@@ -699,7 +730,7 @@ else if(a==='sayx')speak(el.dataset.t.replace(/[。、]/g,' '));
 else if(a==='tpl'){S.tpl=!S.tpl;save();render()}
 else if(a==='so'&&V0.v==='cards'){V0.so=!V0.so;render()}
 else if(a==='cmp'&&V0.v==='cards'){const c=CARDS[V0.q[V0.i]];let sc=null;try{sc=V0.strokes.length?matchScore(V0.strokes,c.j):0}catch(e){}let sk=null;try{sk=strokeCheck(V0.strokes,c.j)}catch(e){}V0.res={score:sc,sk};render()}
-else if(a==='flip'&&V0.v==='cards'&&!V0.flip){V0.flip=true;V0.focus=1;render()}
+else if(a==='flip'&&V0.v==='cards'&&!V0.flip){V0.flip=true;V0.anim=1;V0.focus=1;render();V0.anim=0}
 else if((a==='g0'||a==='g1')&&V0.v==='cards'&&V0.mode==='draw'&&V0.res)advance(a==='g1');
 else if((a==='g0'||a==='g1')&&V0.v==='cards'&&V0.flip){const s=V0,cid=s.q[s.i],ok=a==='g1';if(ok&&!s.miss[cid]){grade(cid,true);s.ok++}if(!ok){if(!s.miss[cid])grade(cid,false);s.miss[cid]=1;s.q.push(cid)}else s.done++;s.i++;s.flip=false;s.focus=1;render()}
 else if(a==='pick'&&V0.v==='quiz'&&V0.pick==null){const s=V0,q=s.qs[s.i],i=+el.dataset.i,ok=q.opts[i]===q.c;s.pick=i;if(!ok&&navigator.vibrate)try{navigator.vibrate(30)}catch(e){}if(ok&&!q.again)s.score++;const st=S.c[q.c.id];if(s.today){if(!s.gd[q.c.id]){s.gd[q.c.id]=1;grade(q.c.id,ok)}if(!ok&&!q.again)s.qs.push(Object.assign(mkQ(q.c,{}),{again:1}))}else if(!st||!ok)grade(q.c.id,ok);s.focus=1;if(s.i+1===s.qs.length&&!s.mix&&!s.hear&&!s.today){const p=Math.round(s.score/s.qs.length*100),lid=q.c.l.id;S.q[lid]=Math.max(S.q[lid]||0,p);save()}render()}
