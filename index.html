@@ -212,6 +212,7 @@ button:active:not(:disabled){transform:scale(.97)}
 @keyframes ringin{from{stroke-dashoffset:163.36}}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid color-mix(in srgb,#fff 16%,transparent);padding-top:14px;margin-bottom:14px}
 .mini b{display:block;font:700 26px/1 "Zen Maru Gothic",sans-serif;color:#fff}.mini span{font-size:13px;color:#cdd3f0}
+.mini i{display:block;font-style:normal;font-size:12px;color:#aab3e0;margin-top:2px}
 .today .week{margin:0;max-width:none}
 .more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
 .ghost{border-color:color-mix(in srgb,#fff 35%,transparent)}
@@ -437,7 +438,7 @@ const n=nextL(),dc=due().length,learn=Object.keys(S.c).length,sure=Object.values
 return `<section class="band top"><div class="wrap">
 <div class="hi"><div class="gj" lang="ja">${g[0]}</div><p class="gr">${g[1]} · ${g[2]}, ${esc(curName())}</p><p>Zuerst die Schrift, dann dein Kurs Lektion für Lektion, dazu Extras für Alltag und Grammatik. Jede Lektion endet mit einem Quiz, ab 80 % gibt es einen Stempel.</p><button class="ghost" data-act="prof">Profil: ${esc(curName())}</button></div>
 <div class="today"><div class="tg">${goalV(1)}<div class="tgt"><h2>Heute</h2><p class="tgs">${tq.due} fällig · ${tq.neu} neu${tq.why?`<br><span>Tempo angepasst: ${tq.why}</span>`:''}</p><button class="go" data-act="today" ${tq.due+tq.neu?'':'disabled'}>${tq.due+tq.neu?'Tagesübung starten':'Für heute alles erledigt'}</button></div></div>
-<div class="mini"><div><b>${dc}</b><span>fällig</span></div><div><b>${learn}</b><span>im Training, ${sure} sicher</span></div><div><b>${st}</b><span>${st===1?'Tag':'Tage'} in Folge</span></div></div>${weekV()}</div>
+<div class="mini"><div><b>${dc}</b><span>fällig</span></div><div><b>${learn}</b><span>im Training</span><i>davon ${sure} sicher</i></div><div><b>${st}</b><span>${st===1?'Tag':'Tage'} in Folge</span></div></div>${weekV()}</div>
 <div class="more">${n?`<button class="ghost" data-act="open" data-id="${n.id}">Weiter: ${n.t}</button>`:''}<button class="ghost" data-act="dict">Wörterbuch</button>${mixPool().length>=2?`<button class="ghost" data-act="mix" title="20 Fragen aus allen Lektionen, die du schon angefangen hast">Misch-Quiz</button>`:''}${hq?`<button class="ghost" data-act="hard" title="Karten, die du schon einmal nicht gewusst hast und die noch nicht sicher sitzen">Schwierige Karten (${hq})</button>`:''}</div>
 </div></section>
 <section class="band card"><div class="wrap"><div class="ch"><h2>Deine Stempelkarte</h2><span class="hint">${done} von ${L.length} Lektionen gestempelt</span></div><div class="stg"><span class="stn">1</span><div><b>Stufe 1 · Einstieg</b><small>Schrift, erste Wörter und Sätze. Entspricht etwa dem Anfang von A1 und JLPT N5.</small></div></div>${UNITS.map(([u,name,sub])=>`<div class="unit"><h3>${name} <small>${sub}</small></h3><div class="grid">${L.filter(l=>l.u===u).map(l=>{const p=Math.round(seen(l)/l.c.length*100);return `<button class="cell${n===l?' next':''}" data-act="open" data-id="${l.id}"><span class="no">${l.n}</span><span class="seal${stamped(l)?' on':''}">${l.s}</span><span class="t">${l.t}</span><span class="meter" title="${p} % der Karten gesehen"><i style="width:${p}%"></i></span></button>`}).join('')}</div></div>${u==='c'?dlgUnit():''}`).join('')}
