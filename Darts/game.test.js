@@ -1,4 +1,4 @@
-// Start: node --test darts/
+// Start: node --test Darts/
 const test = require('node:test'), eq = require('node:assert').deepStrictEqual;
 const D = require('./game.js');
 const cfg = o => ({ mode: 'x01', start: 501, in: 'single', out: 'double', legs: 1, sets: 1, players: ['A', 'B'], ...o });

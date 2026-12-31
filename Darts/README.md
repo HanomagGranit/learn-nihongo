@@ -11,7 +11,7 @@ Web-App zum Mitzählen beim Darts mit Freunden, ohne Konto, Werbung oder Build-S
 
 ## Starten
 
-`python3 -m http.server -d darts 8000`, dann `http://localhost:8000` öffnen.
+`python3 -m http.server -d Darts 8000`, dann `http://localhost:8000` öffnen.
 
 Liegt der Ordner auf einem HTTPS-Server (z. B. GitHub Pages), lässt sich die App in Chrome über
 „Zum Startbildschirm hinzufügen“ installieren und läuft danach auch offline.
@@ -21,4 +21,4 @@ Liegt der Ordner auf einem HTTPS-Server (z. B. GitHub Pages), lässt sich die Ap
 - `game.js`: Spielregeln und Checkout-Berechnung, ohne Oberfläche
 - `app.js`, `style.css`, `index.html`: Oberfläche
 - `sw.js`, `manifest.webmanifest`: Offline-Betrieb und Installation
-- `game.test.js`: Tests, Start mit `node --test darts/game.test.js`
+- `game.test.js`: Tests, Start mit `node --test Darts/game.test.js`
