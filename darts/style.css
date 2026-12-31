@@ -59,7 +59,7 @@ td{font-variant-numeric:tabular-nums}
 .card{background:var(--deep);border-radius:10px;padding:8px 10px;display:grid;color:var(--dim);align-content:start}
 .card b{font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .num{font-size:clamp(44px,13vw,76px);line-height:.95;font-weight:700;color:var(--ink)}
-.card small{font-size:14px;line-height:1.3}
+.card small{white-space:pre;overflow:hidden;font-size:14px;line-height:1.3}
 .card.on{background:var(--cream);color:#4a4030}
 .card.on b,.card.on .num{color:var(--black)}
 .many .card .num{font-size:38px}
@@ -69,7 +69,7 @@ td{font-variant-numeric:tabular-nums}
 .visit p{padding-left:6px;font:500 19px/1.15 "Barlow Condensed",sans-serif;color:var(--dim)}
 .visit p b{display:block;font-size:23px;color:var(--ink)}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.board{display:block;width:100%;max-height:max(300px,calc(100dvh - 330px));touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board{display:block;width:100%;max-height:max(300px,calc(100dvh - 384px));touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .board path,.board circle{cursor:pointer}
 .board [data-n]:active{fill:#fff}
 .board text{font:700 21px "Barlow Condensed",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -92,7 +92,7 @@ td{font-variant-numeric:tabular-nums}
 .cr .on{background:var(--up)}
 .cr svg{width:22px;height:22px;display:block;margin:auto;stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round}
 .cr .shut td{opacity:.35}
-@media(min-width:760px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 20px}.bar{grid-column:1/-1}.left,.right{align-content:start}.board{max-height:calc(100dvh - 130px)}.card .num{font-size:72px}}
+@media(min-width:760px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 20px}.bar{grid-column:1/-1}.left,.right{align-content:start}.board{max-height:calc(100dvh - 184px)}.card .num{font-size:72px}}
 .left,.right{display:grid;gap:8px;align-content:start}
 
 dialog{border:0;border-radius:14px;background:var(--deep);color:var(--ink);padding:22px 18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}

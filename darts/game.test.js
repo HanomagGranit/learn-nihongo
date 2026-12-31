@@ -73,3 +73,8 @@ test('Checkoutquote', () => {
   const x = run({ start: 40 }, '0 20 D10').players[0].stats;
   eq([x.opp, x.co], [3, 1]);
 });
+test('Master In, Überworfen-Taste, letzte Aufnahmen', () => {
+  eq(run({ in: 'master' }, '20 T20 20').players[0].score, 421);
+  const s = D.replay({ cfg: cfg({ players: ['A'] }), events: [{ s: 60, d: 3 }, { bust: true }, { s: 100, d: 3 }] });
+  eq([s.players[0].score, s.players[0].log, s.players[0].stats.darts, s.players[0].stats.c60], [341, [60, '×', 100], 9, 1]);
+});

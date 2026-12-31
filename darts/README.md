@@ -2,10 +2,11 @@
 
 Web-App zum Mitzählen beim Darts mit Freunden, ohne Konto, Werbung oder Build-Schritt.
 
-- **Spielarten:** X01 (101 bis 1001, Single/Double In, Single/Double/Master Out), Cricket (Standard, Cut-Throat), Rund um die Uhr
+- **Spielarten:** X01 (101 bis 1001, Single/Double/Master In, Single/Double/Master Out), Cricket (Standard, Cut-Throat), Rund um die Uhr
 - **1 bis 8 Spieler**, Legs und Sätze, wechselnder Anwurf
 - **Eingabe:** Dartscheibe antippen, Tasten oder Summe der Aufnahme (Summe nur X01)
 - **Hilfen:** Checkout-Wege, unbegrenztes Rückgängig, Sprachansage, Bildschirm bleibt an
+- **Letzte Aufnahmen** des Legs direkt beim Spieler, Tasten für „Überworfen“ und „Restliche Darts daneben“
 - **Statistik und Verlauf**, gespeichert nur im Browser des Geräts
 
 ## Starten

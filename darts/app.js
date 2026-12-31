@@ -113,7 +113,7 @@
   const mpr = x => dec(x.marks, x.darts, 3, 2);
   const quote = x => x.sum || !x.opp ? '–' : `${dec(x.co, x.opp, 100, 0)} %`;
   const COLS = {
-    x01: [['Ø 3 Darts', avg], ['Ø erste 9', x => dec(x.f9p, x.f9d, 3)], ['Beste Aufn.', x => x.hv], ['Bestes Finish', x => x.hf || '–'], ['Checkout', quote], ['100+', x => x.c100], ['140+', x => x.c140], ['180', x => x.c180], ['Darts', x => x.darts]],
+    x01: [['Ø 3 Darts', avg], ['Ø erste 9', x => dec(x.f9p, x.f9d, 3)], ['Beste Aufn.', x => x.hv], ['Bestes Finish', x => x.hf || '–'], ['Checkout', quote], ['60+', x => x.c60 || 0], ['100+', x => x.c100], ['140+', x => x.c140], ['180', x => x.c180], ['Darts', x => x.darts]],
     cricket: [['Marks / Aufn.', mpr], ['Marks', x => x.marks], ['Darts', x => x.darts]],
     clock: [['Trefferquote', x => x.darts ? dec(x.hits, x.darts, 100, 0) + ' %' : '–'], ['Treffer', x => x.hits], ['Darts', x => x.darts]],
   };
@@ -125,10 +125,11 @@
   function totals(mode) {
     const all = new Map();
     for (const h of db.history.filter(h => h.mode === mode)) h.players.forEach((p, i) => {
-      const t = all.get(p.name) || { name: p.name, games: 0, wins: 0, stats: Darts.newStats() };
+      const t = all.get(p.name) || { name: p.name, games: 0, wins: 0, played: 0, stats: Darts.newStats() };
       t.games++; if (i === h.winner) t.wins++;
       for (const k in t.stats) t.stats[k] = k === 'sum' ? t.stats.sum || p.stats.sum
-        : k === 'hv' || k === 'hf' ? Math.max(t.stats[k], p.stats[k]) : t.stats[k] + p.stats[k];
+        : k === 'hv' || k === 'hf' ? Math.max(t.stats[k], p.stats[k]) : t.stats[k] + (p.stats[k] || 0); // ältere Spiele kennen neue Werte nicht
+      t.played += h.players.reduce((a, q) => a + q.stats.legs, 0);
       all.set(p.name, t);
     });
     return [...all.values()].sort((a, b) => b.wins - a.wins || a.games - b.games);
@@ -155,7 +156,7 @@
       <p class="dim" style="margin-top:12px">Die Nummer zeigt die Wurfreihenfolge. Bis zu 8 Spieler.</p>
     </section><section><h2>Was spielt ihr?</h2>
       ${choice('Spielart', 'mode', Object.entries(MODES))}
-      ${c.mode === 'x01' ? choice('Startpunkte', 'start', [[101], [301], [501], [701], [1001]]) + choice('Beginnen mit', 'in', [['single', 'Beliebig'], ['double', 'Double In']]) + choice('Beenden mit', 'out', [['single', 'Beliebig'], ['double', 'Double Out'], ['master', 'Master Out']]) : ''}
+      ${c.mode === 'x01' ? choice('Startpunkte', 'start', [[101], [301], [401], [501], [601], [701], [801], [901], [1001]]) + choice('Beginnen mit', 'in', [['single', 'Beliebig'], ['double', 'Double In'], ['master', 'Master In']]) + choice('Beenden mit', 'out', [['single', 'Beliebig'], ['double', 'Double Out'], ['master', 'Master Out']]) : ''}
       ${c.mode === 'cricket' ? choice('Punkte', 'cut', [[false, 'Standard'], [true, 'Cut-Throat']]) + `<p class="dim" style="margin-bottom:16px">${c.cut ? 'Punkte bekommen die Gegner, die das Feld noch offen haben. Wenigste Punkte gewinnen.' : '20 bis 15 und Bull je dreimal treffen. Danach zählen Punkte, solange ein Gegner das Feld offen hat.'}</p>` : ''}
       ${c.mode === 'clock' ? '<p class="dim" style="margin-bottom:16px">Der Reihe nach 1 bis 20 und Bull treffen. Doppel und Triple zählen als Treffer.</p>' : ''}
       ${choice('Legs zum Satzgewinn', 'legs', [[1], [2], [3], [4], [5]])}${choice('Sätze zum Sieg', 'sets', [[1], [2], [3]])}
@@ -167,7 +168,7 @@
   const pageStats = () => {
     const rows = totals(statMode);
     return `<div class="page">${nav()}<div class="row" style="margin-bottom:16px">${Object.entries(MODES).map(([v, t]) => `<button data-a="smode" data-v="${v}" aria-pressed="${statMode === v}">${t}</button>`).join('')}</div>
-    ${rows.length ? `<div class="scroll"><table><tr><th>Spieler</th><th>Siege</th><th>Spiele</th>${COLS[statMode].map(c => `<th>${c[0]}</th>`).join('')}</tr>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.wins}</td><td>${r.games}</td>${COLS[statMode].map(c => `<td>${c[1](r.stats)}</td>`).join('')}</tr>`).join('')}</table></div>` : `<p class="empty">Noch kein beendetes Spiel in ${MODES[statMode]}. Nach dem ersten Sieg stehen hier Siege und Durchschnittswerte aller Spieler.</p>`}</div>`;
+    ${rows.length ? `<div class="scroll"><table><tr><th>Spieler</th><th>Siege</th><th>Spiele</th><th>Legquote</th>${COLS[statMode].map(c => `<th>${c[0]}</th>`).join('')}</tr>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.wins}</td><td>${r.games}</td><td>${dec(r.stats.legs, r.played, 100, 0)} %</td>${COLS[statMode].map(c => `<td>${c[1](r.stats)}</td>`).join('')}</tr>`).join('')}</table></div>` : `<p class="empty">Noch kein beendetes Spiel in ${MODES[statMode]}. Nach dem ersten Sieg stehen hier Siege und Durchschnittswerte aller Spieler.</p>`}</div>`;
   };
   const pageHistory = () => `<div class="page">${nav()}${db.history.length ? db.history.map(h => `<article class="hist"><div><b>${esc(h.players[h.winner].name)} gewinnt</b><br><span class="dim">${esc(h.label)} · ${h.players.map(p => `${esc(p.name)} ${h.setsPlayed ? p.sets : p.legs}`).join(' : ')} · ${new Date(h.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div><button data-a="detail" data-v="${h.id}">Details</button></article>`).join('') + '<p style="margin-top:20px"><button class="flat" data-a="clear">Verlauf löschen</button></p>' : '<p class="empty">Beendete Spiele erscheinen hier mit Ergebnis und allen Werten.</p>'}</div>`;
 
@@ -200,14 +201,15 @@
   const MARK = ['', '<path d="M4 18 18 4"/>', '<path d="M4 18 18 4M4 4l14 14"/>', '<path d="M6 16 16 6M6 6l10 10"/><circle cx="11" cy="11" r="9.5"/>'];
   const crTable = () => `<table class="cr"><tr><th></th>${st.players.map((p, i) => `<th class="${i === st.cur ? 'on' : ''}">${esc(p.name)}</th>`).join('')}</tr>${CRICKET.map(n => `<tr class="${st.players.every(p => p.marks[n] === 3) ? 'shut' : ''}"><td>${n === 25 ? 'Bull' : n}</td>${st.players.map((p, i) => `<td class="${i === st.cur ? 'on' : ''}"><svg viewBox="0 0 22 22" role="img" aria-label="${p.marks[n]} Treffer">${MARK[p.marks[n]]}</svg></td>`).join('')}</tr>`).join('')}</table>`;
 
-  const lastText = p => !p.last ? '' : p.last.bust ? 'überworfen' : st.cfg.mode === 'x01' ? `zuletzt ${p.last.pts}` : p.last.darts.map(dartName).join(' ');
+  // X01: die letzten Aufnahmen des Legs, neueste rechts, × = überworfen
+  const lastText = p => !p.last ? '' : st.cfg.mode === 'x01' ? p.log.slice(st.players.length > 2 ? -3 : -6).join('  ') : p.last.darts.map(dartName).join(' ');
 
   function gameView() {
     const { cfg, players } = st, N = players.length, me = players[st.cur], x01 = cfg.mode === 'x01';
     const mode = !x01 && db.input[cfg.mode] === 'sum' ? 'pad' : db.input[cfg.mode];
     const way = x01 && me.open ? checkout(me.score, 3 - st.visit.length, cfg.out) : null;
     const info = x01
-      ? (!me.open ? '<b>Double In</b>erst ein Doppel treffen' : way ? `<b>${way.map(dartName).join('  ')}</b>Checkout-Weg` : `<b>${st.before.score - me.score}</b>diese Aufnahme`)
+      ? (!me.open ? `<b>${cfg.in === 'master' ? 'Master In</b>erst Doppel oder Triple treffen' : 'Double In</b>erst ein Doppel treffen'}` : way ? `<b>${way.map(dartName).join('  ')}</b>Checkout-Weg` : `<b>${st.before.score - me.score}</b>diese Aufnahme`)
       : cfg.mode === 'clock' ? `<b>${me.pos === 20 ? 'Bull' : me.pos + 1}</b>nächstes Feld` : `<b>${esc(me.name)}</b>ist dran`;
     const card = (p, i) => {
       const big = cfg.mode === 'clock' ? (p.pos >= 20 ? (p.pos > 20 ? '✓' : 'Bull') : p.pos + 1) : p.score;
@@ -219,7 +221,8 @@
       <div class="left"><div class="cards ${N > 2 ? 'many' : ''}" style="--c:${N > 4 ? 4 : N}">${players.map(card).join('')}</div>${cfg.mode === 'cricket' ? crTable() : ''}</div>
       <div class="right"><div class="visit">${[0, 1, 2].map(i => `<span class="${st.visit[i] ? 'in' : ''}">${st.visit[i] ? dartName(st.visit[i]) : ''}</span>`).join('')}<p>${info}</p></div>
       <div class="tabs">${[['board', 'Scheibe'], ['pad', 'Tasten'], ...(x01 ? [['sum', 'Summe']] : [])].map(([v, t]) => `<button data-a="input" data-v="${v}" aria-pressed="${mode === v}">${t}</button>`).join('')}</div>
-      ${mode === 'board' ? board() : mode === 'pad' ? pad() : sumPad()}</div></div>`;
+      ${mode === 'board' ? board() : mode === 'pad' ? pad() : sumPad()}
+      ${mode === 'sum' ? '<button data-a="bust">Überworfen</button>' : '<button data-a="miss">Restliche Darts daneben</button>'}</div></div>`;
   }
 
   /* ---------- Darstellung und Bedienung ---------- */
@@ -274,6 +277,8 @@
     back: () => { typed = typed.slice(0, -1); render(); },
     quick: v => sumEnter(+v),
     enter: () => sumEnter(),
+    bust: () => st.visit.length ? toast('Erst die laufende Aufnahme beenden') : push({ bust: true }),
+    miss: () => { for (let i = st.visit.length; i < 3; i++) push({ n: 0, m: 1 }); },
   };
 
   document.addEventListener('click', e => {

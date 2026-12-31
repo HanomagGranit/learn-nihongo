@@ -1,6 +1,6 @@
 // Spiellogik ohne Oberfläche. Ein Match ist {cfg, events}; der Spielstand wird
 // immer durch Abspielen aller Würfe berechnet. "Rückgängig" entfernt den letzten Wurf.
-// Wurf: {n: Feld 0-20|25, m: 1|2|3}   Aufnahme als Summe: {s: Punkte, d: Anzahl Darts}
+// Wurf: {n: Feld 0-20|25, m: 1|2|3}   Aufnahme als Summe: {s: Punkte, d: Anzahl Darts}   Überworfen: {bust: true}
 const Darts = (() => {
   const CRICKET = [20, 19, 18, 17, 16, 15, 25];
   const CLOCK = [...Array(20).keys()].map(i => i + 1).concat(25);
@@ -47,14 +47,14 @@ const Darts = (() => {
     return null;
   }
 
-  const newStats = () => ({ darts: 0, pts: 0, f9d: 0, f9p: 0, hv: 0, hf: 0, c100: 0, c140: 0, c180: 0, opp: 0, co: 0, sum: false, marks: 0, hits: 0, legs: 0 });
+  const newStats = () => ({ darts: 0, pts: 0, f9d: 0, f9p: 0, hv: 0, hf: 0, c60: 0, c100: 0, c140: 0, c180: 0, opp: 0, co: 0, sum: false, marks: 0, hits: 0, legs: 0 });
 
   function newLeg(st) {
     for (const p of st.players) {
       p.score = st.cfg.mode === 'x01' ? st.cfg.start : 0;
-      p.open = st.cfg.in !== 'double';
+      p.open = st.cfg.in === 'single';
       p.marks = Object.fromEntries(CRICKET.map(n => [n, 0]));
-      p.pos = 0; p.visits = 0; p.last = null;
+      p.pos = 0; p.visits = 0; p.last = null; p.log = [];
     }
     beginVisit(st);
   }
@@ -72,8 +72,9 @@ const Darts = (() => {
       x.pts += pts;
       if (p.visits < 3) { x.f9d += darts; x.f9p += pts; }
       x.hv = Math.max(x.hv, pts);
-      if (pts === 180) x.c180++; else if (pts >= 140) x.c140++; else if (pts >= 100) x.c100++;
+      if (pts === 180) x.c180++; else if (pts >= 140) x.c140++; else if (pts >= 100) x.c100++; else if (pts >= 60) x.c60++;
       p.last = { darts: st.visit, pts, bust, sum: sum !== null };
+      p.log.push(bust ? '×' : pts);
       st.note = { type: bust ? 'bust' : 'visit', who: st.cur, pts };
     } else {
       p.last = { darts: st.visit };
@@ -108,6 +109,7 @@ const Darts = (() => {
     const { cfg } = st, p = st.players[st.cur], x = p.stats;
     st.note = null;
 
+    if (e.bust) { x.sum = true; endVisit(st, { bust: true }); return nextPlayer(st); }
     if ('s' in e) {
       x.sum = true;
       const rest = p.score - e.s;
@@ -125,7 +127,7 @@ const Darts = (() => {
 
     if (cfg.mode === 'x01') {
       if (p.open && oneDart(p.score, cfg.out)) x.opp++;
-      if (!p.open && d.m === 2) p.open = true;
+      if (!p.open && (d.m === 2 || (d.m === 3 && cfg.in === 'master'))) p.open = true;
       const rest = p.score - (p.open ? d.n * d.m : 0);
       const illegal = rest < 0 || (rest === 1 && cfg.out !== 'single') || (rest === 0 && !canEnd(d, cfg.out));
       if (illegal) { endVisit(st, { bust: true }); return nextPlayer(st); }
@@ -163,7 +165,7 @@ const Darts = (() => {
 
   const dartName = d => !d.n ? '0' : d.n === 25 ? (d.m === 2 ? 'Bull' : '25') : ['', '', 'D', 'T'][d.m] + d.n;
   const label = c => c.mode === 'x01'
-    ? `${c.start} · ${c.in === 'double' ? 'Double In · ' : ''}${{ single: 'Single', double: 'Double', master: 'Master' }[c.out]} Out`
+    ? `${c.start} · ${{ double: 'Double In · ', master: 'Master In · ' }[c.in] || ''}${{ single: 'Single', double: 'Double', master: 'Master' }[c.out]} Out`
     : c.mode === 'cricket' ? (c.cut ? 'Cricket Cut-Throat' : 'Cricket') : 'Rund um die Uhr';
 
   return { CRICKET, CLOCK, checkout, checkSum, replay, dartName, label, newStats };
